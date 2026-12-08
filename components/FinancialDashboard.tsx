@@ -43,11 +43,12 @@ const franc = (value: number) => new Intl.NumberFormat("de-CH", { minimumFractio
 const nfmt = (value: number) => new Intl.NumberFormat("de-CH", { maximumFractionDigits: 0 }).format(value);
 const amount = (value: number | null) => value === null ? "—" : franc(value) + " CHF";
 
-export default function FinancialDashboard({ reports, entries, membership, sources }: {
+export default function FinancialDashboard({ reports, entries, membership, sources, embedded = false }: {
   reports: PublicFinancialReport[];
   entries: PublicFinancialEntry[];
   membership: PublicMembershipYear[];
   sources: ReadonlyArray<SourceSnapshot>;
+  embedded?: boolean;
 }) {
   const years = useMemo(() =>
     Array.from(new Set([...membership.map(item => item.year), ...reports.map(item => item.year), ...entries.map(item => item.year), ...sources.map(item => item.year)]))
@@ -216,7 +217,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
           </div>
         )}
       </section>
-      {thisEntries.length > 0 && (
+      {!embedded && thisEntries.length > 0 && (
         <section className="finance-entries" aria-label="Regjistrimet financiare të publikuara">
           <h3>{sourceSelected ? "Zërat nga pasqyra e shpenzimeve" : "Regjistrimet e publikuara"} · {selectedYear}</h3>
           <div className="finance-table-wrap">
@@ -235,6 +236,9 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
           </div>
         </section>
       )}
+      {embedded && <div style={{marginTop:16, display:"flex", justifyContent:"flex-end"}}>
+        <Link className="finance-report-action" href="/transparenca">Shiko të gjitha hollësitë financiare ↗</Link>
+      </div>}
     </section>
   );
 }

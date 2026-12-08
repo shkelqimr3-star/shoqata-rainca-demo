@@ -1,6 +1,9 @@
 import Link from "next/link";
 import MembershipInsights, { type MembershipYearSummary } from "@/components/MembershipInsights";
 import ProjectsShowcase from "@/components/ProjectsShowcase";
+import FinancialDashboard from "@/components/FinancialDashboard";
+import { financialSources } from "@/data/finance-sources";
+import { getV2FinancialReports, getV2FinancialEntries } from "@/lib/v2-transparency";
 import { getV2Members } from "@/lib/v2-members";
 import type { PaymentYear } from "@/data/member-records";
 import {
@@ -13,7 +16,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [events, projects, memberData] = await Promise.all([getV2Events(), getV2Projects(), getV2Members()]);
+  const [events, projects, memberData, reports, entries] = await Promise.all([getV2Events(), getV2Projects(), getV2Members(), getV2FinancialReports(), getV2FinancialEntries()]);
   const now = new Date();
   const upcomingEvent = events.find((event) => event.startsAt >= now);
   const nextEvent = upcomingEvent || [...events].reverse().find((event) => event.startsAt < now);
@@ -24,6 +27,19 @@ export default async function Home() {
     paid: activeMembers.filter((member) => member.payments[year] > 0).length,
     amountCHF: activeMembers.reduce((total, member) => total + member.payments[year], 0)
   }));
+  const dashboardReports = reports.map((report) => ({
+    id: report.id, year: report.year, title: report.title,
+    income: report.income === null ? null : Number(report.income),
+    expenses: report.expenses === null ? null : Number(report.expenses),
+    note: report.note, pdfUrl: report.pdfUrl
+  }));
+  const dashboardEntries = entries.map((entry) => ({
+    id: entry.id, year: entry.year, entryDate: entry.entryDate,
+    title: entry.title, category: entry.category, direction: entry.direction,
+    amount: Number(entry.amount), currency: entry.currency, documentUrl: entry.documentUrl
+  }));
+
+  const financeMembershipYears = membershipStats.map(item => ({ year: Number(item.year), membersWithPayment: item.paid, recordedCHF: item.amountCHF }));
   const projectSummaries = projects.map((project) => ({
     id: project.id,
     title: project.title,
@@ -98,6 +114,10 @@ export default async function Home() {
         </section>}
 
         <MembershipInsights years={membershipStats} totalMembers={activeMembers.length} updatedAt="07.12.2026" />
+
+        <div id="financat" className="shell finance-dashboard-shell">
+          <FinancialDashboard reports={dashboardReports} entries={dashboardEntries} membership={financeMembershipYears} sources={financialSources} embedded />
+        </div>
 
         <ProjectsShowcase projects={projectSummaries} />
 
