@@ -40,6 +40,22 @@ export type V2Document = {
   updatedAt: Date;
 };
 
+export type V2FinancialEntry = {
+  id: string;
+  year: number;
+  entryDate: string;
+  title: string;
+  category: string;
+  direction: "IN" | "OUT";
+  amount: string;
+  currency: string;
+  note: string | null;
+  documentUrl: string | null;
+  published: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
 export type V2Donation = {
   id: string;
   donationDate: string;
@@ -112,6 +128,25 @@ export async function ensureV2TransparencyTables() {
       note text,
       published boolean not null default false,
       created_at timestamptz not null default now()
+    )
+  `);
+
+
+  await prisma.$executeRawUnsafe(`
+    create table if not exists v2_financial_entries (
+      id text primary key,
+      year integer not null,
+      entry_date date not null,
+      title text not null,
+      category text not null,
+      direction text not null check (direction in ('IN', 'OUT')),
+      amount numeric(12,2) not null check (amount >= 0),
+      currency text not null default 'CHF',
+      note text,
+      document_url text,
+      published boolean not null default false,
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now()
     )
   `);
 
@@ -231,6 +266,22 @@ export async function getV2Documents(includeUnpublished = false) {
     from v2_documents
     where (${includeUnpublished} = true or published = true)
     order by category asc, year desc nulls last, created_at desc
+  `;
+}
+
+export async function getV2FinancialEntries(includeUnpublished = false): Promise<V2FinancialEntry[]> {
+  const ready = await ensureV2TransparencyTables();
+  if (!ready) return [];
+
+  return prisma.$queryRaw<Array<V2FinancialEntry>>`
+    select
+      id, year, entry_date::text as "entryDate", title, category,
+      direction, amount::text as amount, currency, note,
+      document_url as "documentUrl",
+      published, created_at as "createdAt", updated_at as "updatedAt"
+    from v2_financial_entries
+    where (${includeUnpublished} = true or published = true)
+    order by year desc, entry_date desc, created_at desc
   `;
 }
 

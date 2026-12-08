@@ -1,6 +1,9 @@
 import Link from "next/link";
+import FinancialDashboard from "@/components/FinancialDashboard";
+import { getV2Members } from "@/lib/v2-members";
 import {
   formatMoney,
+  getV2FinancialEntries,
   getV2Documents,
   getV2Donations,
   getV2FinancialReports,
@@ -10,12 +13,31 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function TransparencyPage() {
-  const [settings, reports, documents, donations] = await Promise.all([
+  const [settings, reports, entries, documents, donations, memberData] = await Promise.all([
     getV2TransparencySettings(),
     getV2FinancialReports(),
+    getV2FinancialEntries(),
     getV2Documents(),
-    getV2Donations()
+    getV2Donations(),
+    getV2Members()
   ]);
+  const members = memberData.members.filter((member) => !member.archived);
+  const membershipYears = (["2023", "2024", "2025", "2026"] as const).map((year) => ({
+    year: Number(year),
+    membersWithPayment: members.filter((member) => member.payments[year] > 0).length,
+    recordedCHF: members.reduce((sum, member) => sum + member.payments[year], 0)
+  }));
+  const dashboardReports = reports.map((report) => ({
+    id: report.id, year: report.year, title: report.title,
+    income: report.income === null ? null : Number(report.income),
+    expenses: report.expenses === null ? null : Number(report.expenses),
+    note: report.note, pdfUrl: report.pdfUrl
+  }));
+  const dashboardEntries = entries.map((entry) => ({
+    id: entry.id, year: entry.year, entryDate: entry.entryDate,
+    title: entry.title, category: entry.category, direction: entry.direction,
+    amount: Number(entry.amount), currency: entry.currency, documentUrl: entry.documentUrl
+  }));
 
   const totalDonations = donations
     .filter((item) => item.currency === "CHF")
@@ -34,33 +56,9 @@ export default async function TransparencyPage() {
           <div className="shell"><span className="eyebrow light">TRANSPARENCA</span><h1>Raporte të qarta.</h1><p>Publikohen vetëm të dhënat dhe dokumentet që Shoqata i ka verifikuar.</p></div>
         </section>
 
-        <section className="section">
-          <div className="shell">
-            <div className="section-head"><div><span className="eyebrow">FINANCAT</span><h2>Raportet financiare</h2></div></div>
-            {reports.length === 0 ? (
-              <div className="public-empty">Ende nuk ka raporte financiare të publikuara. Nuk shfaqen shifra të pa verifikuara.</div>
-            ) : (
-              <div className="transparency-report-grid">
-                {reports.map((report) => {
-                  const balance = report.income !== null && report.expenses !== null
-                    ? Number(report.income) - Number(report.expenses)
-                    : null;
-                  return <article key={report.id} className="transparency-report-card">
-                    <div className="report-year">{report.year}</div>
-                    <h3>{report.title}</h3>
-                    <div className="report-numbers">
-                      <div><span>Të hyra</span><strong>{formatMoney(report.income)}</strong></div>
-                      <div><span>Shpenzime</span><strong>{formatMoney(report.expenses)}</strong></div>
-                      <div><span>Bilanci</span><strong>{balance === null ? "—" : formatMoney(String(balance))}</strong></div>
-                    </div>
-                    {report.note && <p>{report.note}</p>}
-                    {report.pdfUrl && <a className="document-link" href={report.pdfUrl} target="_blank" rel="noreferrer">Hape raportin PDF →</a>}
-                  </article>;
-                })}
-              </div>
-            )}
-          </div>
-        </section>
+        <div className="shell finance-dashboard-shell">
+          <FinancialDashboard reports={dashboardReports} entries={dashboardEntries} membership={membershipYears} />
+        </div>
 
         <section className="section soft">
           <div className="shell transparency-public-grid">

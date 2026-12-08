@@ -8,6 +8,7 @@ import {
   getV2Documents,
   getV2Donations,
   getV2FinancialReports,
+  getV2FinancialEntries,
   getV2TransparencySettings
 } from "@/lib/v2-transparency";
 import { logoutV2 } from "../actions";
@@ -15,13 +16,16 @@ import {
   createDocumentV2,
   createDonationV2,
   createFinancialReport,
+  createFinancialEntry,
   deleteDocumentV2,
   deleteDonationV2,
   deleteFinancialReport,
+  deleteFinancialEntry,
   saveTransparencySettings,
   updateDocumentV2,
   updateDonationV2,
-  updateFinancialReport
+  updateFinancialReport,
+  updateFinancialEntry
 } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -34,9 +38,10 @@ export default async function AdminTransparencyPage({
   if (!(await isV2Admin())) redirect("/admin-v2");
   const params = await searchParams;
 
-  const [settings, reports, documents, donations] = await Promise.all([
+  const [settings, reports, financialEntries, documents, donations] = await Promise.all([
     getV2TransparencySettings(),
     getV2FinancialReports(true),
+    getV2FinancialEntries(true),
     getV2Documents(true),
     getV2Donations(true)
   ]);
@@ -46,6 +51,9 @@ export default async function AdminTransparencyPage({
     params.reportCreated ||
     params.reportSaved ||
     params.reportDeleted ||
+    params.entryCreated ||
+    params.entrySaved ||
+    params.entryDeleted ||
     params.documentCreated ||
     params.documentSaved ||
     params.documentDeleted ||
@@ -136,6 +144,65 @@ export default async function AdminTransparencyPage({
                     <button type="submit">Ruaj raportin</button>
                   </form>
                   <form action={deleteFinancialReport} className="admin-content-delete"><input type="hidden" name="id" value={report.id} /><button type="submit">Fshi raportin</button></form>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="admin-content-section">
+          <div className="admin-content-heading">
+            <div><span className="eyebrow">FINANCAT E DETAJUARA</span><h2>Zërat e të hyrave dhe shpenzimeve</h2></div>
+            <Link href="/transparenca">Grafiku publik →</Link>
+          </div>
+          <p className="finance-admin-notice">
+            Këta zëra përdoren për grafikat sipas kategorive. <strong>CHF dhe EUR ruhen të ndara.</strong>
+            Çdo zë mbetet privat derisa administratori ta konfirmojë për publikim. Draftet e vitit 2025 nuk janë importuar automatikisht.
+          </p>
+          <div className="admin-content-grid">
+            <form action={createFinancialEntry} className="admin-v2-card admin-content-form">
+              <h3>Shto zë financiar</h3>
+              <div className="admin-content-inline">
+                <label><span>Viti</span><input name="entryYear" type="number" min="2010" max="2100" defaultValue="2025" required /></label>
+                <label><span>Data</span><input name="entryDate" type="date" required /></label>
+              </div>
+              <label><span>Përshkrimi publik</span><input name="entryTitle" placeholder="p.sh. Ndihmë për shkollën" maxLength={200} required /></label>
+              <label><span>Kategoria</span><input name="entryCategory" placeholder="Arsim, Humanitare, Sport..." maxLength={100} required /></label>
+              <div className="admin-content-inline">
+                <label><span>Lloji</span><select name="entryDirection" defaultValue="OUT"><option value="OUT">Shpenzim</option><option value="IN">Të hyra</option></select></label>
+                <label><span>Valuta</span><select name="entryCurrency" defaultValue="CHF"><option value="CHF">CHF</option><option value="EUR">EUR</option></select></label>
+              </div>
+              <label><span>Shuma</span><input name="entryAmount" type="number" min="0" step="0.01" required /></label>
+              <label><span>Shënim i brendshëm</span><textarea name="entryNote" rows={2} placeholder="Shënim për arkivin e brendshëm; nuk shfaqet publikisht" /></label>
+              <label><span>Dokument mbështetës publik (opsional)</span><input name="entryDocumentUrl" type="url" placeholder="https://..." /></label>
+              <label className="admin-check"><input name="entryPublished" type="checkbox" /> Publiko zërin në panelin financiar</label>
+              <label className="admin-check"><input name="entryVerified" type="checkbox" /> Konfirmoj se të dhënat janë kontrolluar dhe miratuar për publikim</label>
+              <button type="submit">Ruaj zërin</button>
+            </form>
+            <div className="admin-content-list">
+              {financialEntries.length === 0 && <div className="admin-v2-empty">Nuk ka ende zëra financiarë. Shto vetëm regjistrime me dokumente reale dhe të kontrolluara.</div>}
+              {financialEntries.map((entry) => (
+                <details key={entry.id} className="admin-content-item">
+                  <summary>
+                    <div><strong>{entry.year} · {entry.title}</strong><span>{entry.category} · {entry.direction === "IN" ? "Të hyra" : "Shpenzim"} · {entry.amount} {entry.currency}</span></div>
+                    <b>{entry.published ? "Publik" : "Draft"}</b>
+                  </summary>
+                  <form action={updateFinancialEntry} className="admin-content-edit">
+                    <input type="hidden" name="id" value={entry.id} />
+                    <label><span>Viti</span><input name="entryYear" type="number" min="2010" max="2100" defaultValue={entry.year} required /></label>
+                    <label><span>Data</span><input name="entryDate" type="date" defaultValue={entry.entryDate} required /></label>
+                    <label><span>Përshkrimi</span><input name="entryTitle" defaultValue={entry.title} maxLength={200} required /></label>
+                    <label><span>Kategoria</span><input name="entryCategory" defaultValue={entry.category} maxLength={100} required /></label>
+                    <label><span>Lloji</span><select name="entryDirection" defaultValue={entry.direction}><option value="OUT">Shpenzim</option><option value="IN">Të hyra</option></select></label>
+                    <label><span>Valuta</span><select name="entryCurrency" defaultValue={entry.currency}><option value="CHF">CHF</option><option value="EUR">EUR</option></select></label>
+                    <label><span>Shuma</span><input name="entryAmount" type="number" min="0" step="0.01" defaultValue={entry.amount} required /></label>
+                    <label className="span-two"><span>Shënim i brendshëm</span><textarea name="entryNote" rows={2} defaultValue={entry.note || ""} /></label>
+                    <label className="span-two"><span>Dokument publik (opsional)</span><input name="entryDocumentUrl" type="url" defaultValue={entry.documentUrl || ""} /></label>
+                    <label className="admin-check span-two"><input name="entryPublished" type="checkbox" defaultChecked={entry.published} /> Publiko</label>
+                    <label className="admin-check span-two"><input name="entryVerified" type="checkbox" /> Konfirmoj verifikimin dhe miratimin për publikim</label>
+                    <button type="submit">Ruaj zërin</button>
+                  </form>
+                  <form action={deleteFinancialEntry} className="admin-content-delete"><input type="hidden" name="id" value={entry.id} /><button type="submit">Fshi zërin</button></form>
                 </details>
               ))}
             </div>

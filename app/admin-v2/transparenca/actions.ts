@@ -133,6 +133,70 @@ export async function deleteFinancialReport(formData: FormData) {
   redirect("/admin-v2/transparenca?reportDeleted=1");
 }
 
+function validCurrency(value: string) {
+  return value === "CHF" || value === "EUR";
+}
+function validEntryData(formData: FormData) {
+  const year = Number(text(formData, "entryYear"));
+  const entryDate = text(formData, "entryDate");
+  const title = text(formData, "entryTitle");
+  const category = text(formData, "entryCategory");
+  const direction = text(formData, "entryDirection");
+  const amount = nullableNumber(formData, "entryAmount");
+  const currency = text(formData, "entryCurrency");
+  const note = nullable(formData, "entryNote");
+  const documentUrl = nullable(formData, "entryDocumentUrl");
+  const published = bool(formData, "entryPublished");
+  const confirmed = bool(formData, "entryVerified");
+  if (!Number.isInteger(year) || year < 2010 || year > 2100 ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(entryDate) ||
+      !title || title.length > 200 ||
+      !category || category.length > 100 ||
+      !["IN", "OUT"].includes(direction) ||
+      amount === null || amount < 0 ||
+      !validCurrency(currency) || (published && !confirmed) ||
+      (documentUrl && !/^https?:\/\//i.test(documentUrl) && !documentUrl.startsWith("/"))) {
+    redirect("/admin-v2/transparenca?error=financialEntry");
+  }
+  return {year, entryDate, title, category, direction, amount, currency, note, documentUrl, published};
+}
+export async function createFinancialEntry(formData: FormData) {
+  await guard();
+  const data = validEntryData(formData);
+  await prisma.$executeRawUnsafe(
+    `insert into v2_financial_entries
+    (id, year, entry_date, title, category, direction, amount, currency, note, document_url, published)
+    values ($1,$2,$3::date,$4,$5,$6,$7,$8,$9,$10,$11)`,
+    randomUUID(), data.year, data.entryDate, data.title, data.category, data.direction,
+    data.amount, data.currency, data.note, data.documentUrl, data.published
+  );
+  refresh();
+  redirect("/admin-v2/transparenca?entryCreated=1");
+}
+export async function updateFinancialEntry(formData: FormData) {
+  await guard();
+  const id = text(formData, "id");
+  if (!id) redirect("/admin-v2/transparenca?error=financialEntry");
+  const data = validEntryData(formData);
+  await prisma.$executeRawUnsafe(
+    `update v2_financial_entries
+     set year=$2, entry_date=$3::date, title=$4, category=$5, direction=$6,
+         amount=$7, currency=$8, note=$9, document_url=$10, published=$11,
+         updated_at=now() where id=$1`,
+    id, data.year, data.entryDate, data.title, data.category, data.direction,
+    data.amount, data.currency, data.note, data.documentUrl, data.published
+  );
+  refresh();
+  redirect("/admin-v2/transparenca?entrySaved=1");
+}
+export async function deleteFinancialEntry(formData: FormData) {
+  await guard();
+  const id = text(formData, "id");
+  if (id) await prisma.$executeRawUnsafe("delete from v2_financial_entries where id=$1", id);
+  refresh();
+  redirect("/admin-v2/transparenca?entryDeleted=1");
+}
+
 export async function createDocumentV2(formData: FormData) {
   await guard();
   const title = text(formData, "title");
