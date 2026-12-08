@@ -53,7 +53,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
     Array.from(new Set([...membership.map(item => item.year), ...reports.map(item => item.year), ...entries.map(item => item.year), ...sources.map(item => item.year)]))
       .sort((a, b) => b - a),
   [reports, entries, membership, sources]);
-  const [selectedYear, setSelectedYear] = useState<number>(years.includes(2026) ? 2026 : (years[0] || 2026));
+  const [selectedYear, setSelectedYear] = useState<number>(years.find(year => sources.some(source => source.year === year) || reports.some(report => report.year === year) || entries.some(entry => entry.year === year)) ?? years[0] ?? 2026);
   const [direction, setDirection] = useState<"OUT" | "IN">("OUT");
   const [currency, setCurrency] = useState("CHF");
 
@@ -79,6 +79,8 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
   });
   const donutBg = grouped.length ? `conic-gradient(${slices.join(", ")})` : "conic-gradient(#e9efea 0 100%)";
   const memberPeak = Math.max(1, ...membership.map(item => item.recordedCHF));
+  const [memberMetric, setMemberMetric] = useState<"CHF" | "members">("CHF");
+  const memberCountPeak = Math.max(1, ...membership.map(item => item.membersWithPayment));
   const documentedIncome = report?.income ?? selectedSource?.annualIncomeCHF ?? null;
   const documentedExpenses = report?.expenses ?? selectedSource?.annualExpensesCHF ?? null;
   const balance = report?.income != null && report.expenses != null
@@ -94,30 +96,28 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
           <h2 id="finance-dashboard-title">Transparencë me shifra të qarta.</h2>
           <p>Eksploro vitet, pagesat e anëtarësisë dhe raportet financiare që Shoqata ka publikuar.</p>
         </div>
-        <label className="finance-year-select">
-          <span>Zgjidh vitin</span>
-          <select value={selectedYear} onChange={(e) => setSelectedYear(Number(e.target.value))}>
-            {years.map(year => <option value={year} key={year}>{year}</option>)}
-          </select>
-        </label>
+      </div>
+      <div className="finance-year-toolbar">
+        <span className="finance-year-label">Zgjidh vitin</span>
+        <div className="finance-year-buttons" role="group" aria-label="Viti i raportit">
+          {years.map(year => <button key={year} type="button" className={selectedYear === year ? "active" : ""} aria-pressed={selectedYear === year} onClick={() => setSelectedYear(year)}>{year}</button>)}
+        </div>
       </div>
 
-      <div className="finance-summary" aria-live="polite">
-        <article className="finance-stat">
-          <small>{reportedClosingBalance ? "Të hyrat nga anëtarësia" : "Të hyrat zyrtare"}</small>
-          <strong>{amount(documentedIncome)}</strong>
-          <span>{reportedClosingBalance ? "Sipas raportit historik 2016" : "Vetëm nga raportet e publikuara"}</span>
-        </article>
-        <article className="finance-stat">
-          <small>{reportedClosingBalance ? "Shpenzimet sipas dokumentit" : "Shpenzimet zyrtare"}</small>
-          <strong>{amount(documentedExpenses)}</strong>
-          <span>{reportedClosingBalance ? "Sipas raportit historik 2016" : "Vetëm nga raportet e publikuara"}</span>
-        </article>
-        <article className="finance-stat dark">
-          <small>{reportedClosingBalance ? `Gjendja më ${selectedSource?.endingDate}` : "Diferenca hyrje – dalje"}</small>
-          <strong>{amount(balance)}</strong>
-          <span>{reportedClosingBalance ? "Përfshin mjetet e bartura nga 2015" : "Nuk është gjendja bankare"}</span>
-        </article>
+      <div className="finance-summary finance-compact-summary" aria-live="polite">
+        {selectedSource && !report ? selectedSource.highlights.map((item, index) => (
+          <article className={"finance-stat" + (index === selectedSource.highlights.length - 1 ? " dark" : "")} key={item.label}>
+            <small>{item.label}</small>
+            <strong>{franc(item.amount)} <em>{item.currency}</em></strong>
+            <span>Sipas dokumentit të vitit {selectedYear}</span>
+          </article>
+        )) : (
+          <>
+            <article className="finance-stat"><small>Të hyrat zyrtare</small><strong>{amount(documentedIncome)}</strong><span>Sipas raportit të publikuar</span></article>
+            <article className="finance-stat"><small>Shpenzimet zyrtare</small><strong>{amount(documentedExpenses)}</strong><span>Sipas raportit të publikuar</span></article>
+            <article className="finance-stat dark"><small>{reportedClosingBalance ? `Gjendja më ${selectedSource?.endingDate}` : "Diferenca hyrje – dalje"}</small><strong>{amount(balance)}</strong><span>{reportedClosingBalance ? "Sipas raportit historik" : "Nuk është gjendja bankare"}</span></article>
+          </>
+        )}
       </div>
 
       <div className="finance-panel-grid">
@@ -130,11 +130,15 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
             <div><small>Shuma e shënuar · {selectedYear}</small><strong>{memberYear ? franc(memberYear.recordedCHF) + " CHF" : "—"}</strong></div>
             <div><small>Anëtarë me pagesë</small><strong>{memberYear ? nfmt(memberYear.membersWithPayment) : "—"}</strong></div>
           </div>
+          <div className="finance-compact-controls"><div className="finance-tabs" role="group" aria-label="Lloji i grafikut të anëtarësisë">
+            <button type="button" className={memberMetric === "CHF" ? "active" : ""} aria-pressed={memberMetric === "CHF"} onClick={() => setMemberMetric("CHF")}>CHF</button>
+            <button type="button" className={memberMetric === "members" ? "active" : ""} aria-pressed={memberMetric === "members"} onClick={() => setMemberMetric("members")}>Anëtarë</button>
+          </div></div>
           <div className="finance-member-chart" role="group" aria-label="Vitet e anëtarësisë; kliko për të zgjedhur">
             {membership.map(item => (
-              <button key={item.year} type="button" className={selectedYear === item.year ? "selected" : ""} onClick={() => setSelectedYear(item.year)} aria-pressed={selectedYear === item.year} aria-label={`${item.year}: ${franc(item.recordedCHF)} CHF të shënuara`}>
-                <span>{nfmt(item.membersWithPayment)}</span>
-                <span className="finance-member-bar-holder"><span className="finance-member-bar" style={{ height: Math.max(2, (item.recordedCHF / memberPeak) * 100) + "%" }} /></span>
+              <button key={item.year} type="button" className={selectedYear === item.year ? "selected" : ""} onClick={() => setSelectedYear(item.year)} aria-pressed={selectedYear === item.year} aria-label={`${item.year}: ${memberMetric === "CHF" ? franc(item.recordedCHF) + " CHF të shënuara" : nfmt(item.membersWithPayment) + " anëtarë me pagesë"}`}>
+                <span>{memberMetric === "CHF" ? new Intl.NumberFormat("de-CH", {notation:"compact",maximumFractionDigits:1}).format(item.recordedCHF) : nfmt(item.membersWithPayment)}</span>
+                <span className="finance-member-bar-holder"><span className="finance-member-bar" style={{ height: Math.max(2, memberMetric === "CHF" ? (item.recordedCHF / memberPeak) * 100 : (item.membersWithPayment / memberCountPeak) * 100) + "%" }} /></span>
                 <strong>{item.year}</strong>
               </button>
             ))}
@@ -146,14 +150,15 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
         <article className="finance-panel finance-categories-panel">
           <div className="finance-panel-heading"><div><span className="finance-panel-label">ZËRAT E PUBLIKUAR</span><h3>Sipas kategorive</h3></div></div>
           {sourceSelected && selectedSource && <p className="finance-source-caption">Burimi: {selectedSource.sourceAttribution}. {selectedSource.figuresStatus}</p>}
-          <div className="finance-tabs" role="group" aria-label="Lloji i zërave">
+          <div className="finance-compact-controls"><div className="finance-tabs" role="group" aria-label="Lloji i zërave">
             <button type="button" className={direction === "OUT" ? "active" : ""} aria-pressed={direction === "OUT"} onClick={() => setDirection("OUT")}>Shpenzime</button>
             <button type="button" className={direction === "IN" ? "active" : ""} aria-pressed={direction === "IN"} onClick={() => setDirection("IN")}>Të hyra</button>
           </div>
           <div className="finance-currency" role="group" aria-label="Valuta">
             {["CHF", "EUR"].map(c => <button key={c} type="button" className={currency === c ? "active" : ""} aria-pressed={currency === c} onClick={() => setCurrency(c)}>{c}</button>)}
           </div>
-          {grouped.length ? (
+          </div>
+          {grouped.length && subtotal > 0 ? (
             <div className="finance-categories-body" aria-live="polite">
               <div className="finance-donut" style={{ background: donutBg }} aria-label={`Gjithsej ${franc(subtotal)} ${currency}`}>
                 <div><small>Totali i zërave</small><strong>{franc(subtotal)}</strong><span>{currency}</span></div>
@@ -162,7 +167,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
                 {grouped.map((item, index) =>
                   <div key={item.name} className="finance-legend-item">
                     <div className="finance-legend-top"><span><i style={{ background: palette[index % palette.length] }} aria-hidden="true" />{item.name}</span><strong>{franc(item.value)} {currency}</strong></div>
-                    <div className="finance-legend-track"><span style={{ width: ((item.value / subtotal) * 100) + "%", background: palette[index % palette.length] }} /></div>
+                    <div className="finance-legend-track"><span style={{ width: (subtotal > 0 ? (item.value / subtotal) * 100 : 0) + "%", background: palette[index % palette.length] }} /></div>
                   </div>
                 )}
               </div>
@@ -187,12 +192,10 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
             </div>
             <span className="finance-report-year">{selectedYear}</span>
           </div>
-          <div className="finance-source-summary">
-            {selectedSource.highlights.map((item, index) => (
-              <div key={index}><small>{item.label}</small><strong>{franc(item.amount)} {item.currency}</strong></div>
-            ))}
-          </div>
-          {selectedSource.notes.map((note, index) => <p className="finance-source-small" key={index}>{note}</p>)}
+          {report && <div className="finance-source-summary">{selectedSource.highlights.map((item, index) => <div key={index}><small>{item.label}</small><strong>{franc(item.amount)} {item.currency}</strong></div>)}</div>}
+          <details className="finance-source-details"><summary>Burimi dhe shënimet e raportit</summary>
+            {selectedSource.notes.map((note, index) => <p className="finance-source-small" key={index}>{note}</p>)}
+          </details>
         </aside>
       )}
 
