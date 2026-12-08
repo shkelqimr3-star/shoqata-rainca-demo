@@ -34,7 +34,7 @@ export default async function MembersPage() {
               <span className="eyebrow light">SHOQATA RAINCA · ANËTARËT</span>
               <h1>Lista e anëtarëve</h1>
               <p>Publikohen vetëm emri, mbiemri dhe pagesat e regjistruara sipas viteve. Adresa, telefoni dhe emaili nuk shfaqen publikisht.</p>
-              <small>Burimi fillestar: lista e përditësuar më {membershipSnapshot.updatedAt}.{databaseMode && overrides.length > 0 ? " Ndryshimet e verifikuara nga Admini aplikohen mbi listën burimore." : ""}</small>
+              <small>Lista burimore e përditësuar më {membershipSnapshot.updatedAt}.{databaseMode && overrides.length > 0 ? " Ndryshimet e verifikuara nga Admini aplikohen mbi listën burimore." : ""}</small>
             </div>
             <aside className="members-stat">
               <span>Anëtarë në listë</span>
@@ -52,7 +52,7 @@ export default async function MembersPage() {
             </div>
             <MemberDirectoryV2 members={activeMembers} />
             <div className="source-note">
-              <strong>Burimi:</strong> Lista e anëtarëve e Shoqatës Rainca, 29.10.2026. Vlerat shfaqen në CHF sipas dokumentit. Shenja “—” nënkupton qelizë bosh, ndërsa “0” është shumë e shënuar si zero. Përditësimet e ruajtura nga administratori aplikohen veçmas.
+              <strong>Burimi:</strong> Lista e anëtarëve e Shoqatës Rainca, 07.12.2026. Vlerat shfaqen në CHF sipas dokumentit. Shenja “—” nënkupton qelizë bosh, ndërsa “0” është shumë e shënuar si zero. Përditësimet e ruajtura nga administratori aplikohen veçmas.
             </div>
           </div>
         </section>
