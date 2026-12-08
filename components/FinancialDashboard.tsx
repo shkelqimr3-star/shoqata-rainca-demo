@@ -28,15 +28,13 @@ export type SourceSnapshot = {
   readonly year: number;
   readonly sourceTitle: string;
   readonly sourceAttribution: string;
-  readonly snapshotDate: string;
-  readonly openingBalanceDate: string;
-  readonly openingBalanceCHF: number;
-  readonly reportedFundCHF: number;
-  readonly reportedDepositCHF: number;
-  readonly reportedTotalFundCHF: number;
-  readonly sourcePrintedExpenseTotalFr: number;
-  readonly separatelyMentionedEUR: number;
   readonly figuresStatus: string;
+  readonly annualIncomeCHF?: number;
+  readonly annualExpensesCHF?: number;
+  readonly endingBalanceCHF?: number;
+  readonly endingDate?: string;
+  readonly highlights: ReadonlyArray<{readonly label:string; readonly amount:number; readonly currency:string}>;
+  readonly notes: readonly string[];
   readonly entries: ReadonlyArray<PublicFinancialEntry>;
 };
 
@@ -45,26 +43,27 @@ const franc = (value: number) => new Intl.NumberFormat("de-CH", { minimumFractio
 const nfmt = (value: number) => new Intl.NumberFormat("de-CH", { maximumFractionDigits: 0 }).format(value);
 const amount = (value: number | null) => value === null ? "—" : franc(value) + " CHF";
 
-export default function FinancialDashboard({ reports, entries, membership, source2025 }: {
+export default function FinancialDashboard({ reports, entries, membership, sources }: {
   reports: PublicFinancialReport[];
   entries: PublicFinancialEntry[];
   membership: PublicMembershipYear[];
-  source2025: SourceSnapshot;
+  sources: ReadonlyArray<SourceSnapshot>;
 }) {
   const years = useMemo(() =>
-    Array.from(new Set([...membership.map(item => item.year), ...reports.map(item => item.year), ...entries.map(item => item.year)]))
+    Array.from(new Set([...membership.map(item => item.year), ...reports.map(item => item.year), ...entries.map(item => item.year), ...sources.map(item => item.year)]))
       .sort((a, b) => b - a),
-  [reports, entries, membership]);
+  [reports, entries, membership, sources]);
   const [selectedYear, setSelectedYear] = useState<number>(years.includes(2026) ? 2026 : (years[0] || 2026));
   const [direction, setDirection] = useState<"OUT" | "IN">("OUT");
   const [currency, setCurrency] = useState("CHF");
 
   const report = reports.find(item => item.year === selectedYear) || null;
   const memberYear = membership.find(item => item.year === selectedYear) || null;
+  const selectedSource = sources.find(item => item.year === selectedYear) || null;
   const databaseEntries = entries.filter(item => item.year === selectedYear);
-  // A published admin-ledger for 2025 supersedes the source snapshot to avoid double counting.
-  const sourceSelected = selectedYear === source2025.year && databaseEntries.length === 0;
-  const thisEntries: ReadonlyArray<PublicFinancialEntry> = sourceSelected ? source2025.entries : databaseEntries;
+  // A published admin-ledger supersedes the historic snapshot to prevent duplicate expenses.
+  const sourceSelected = selectedSource !== null && databaseEntries.length === 0;
+  const thisEntries: ReadonlyArray<PublicFinancialEntry> = sourceSelected && selectedSource ? selectedSource.entries : databaseEntries;
   const filtered = thisEntries.filter(item => item.direction === direction && item.currency === currency);
   const grouped = useMemo(() => {
     const totals = new Map<string, number>();
@@ -80,7 +79,12 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
   });
   const donutBg = grouped.length ? `conic-gradient(${slices.join(", ")})` : "conic-gradient(#e9efea 0 100%)";
   const memberPeak = Math.max(1, ...membership.map(item => item.recordedCHF));
-  const balance = report?.income != null && report.expenses != null ? report.income - report.expenses : null;
+  const documentedIncome = report?.income ?? selectedSource?.annualIncomeCHF ?? null;
+  const documentedExpenses = report?.expenses ?? selectedSource?.annualExpensesCHF ?? null;
+  const balance = report?.income != null && report.expenses != null
+    ? report.income - report.expenses
+    : selectedSource?.endingBalanceCHF ?? null;
+  const reportedClosingBalance = report?.income == null && report?.expenses == null && selectedSource?.endingBalanceCHF != null;
 
   return (
     <section className="finance-dashboard" aria-labelledby="finance-dashboard-title">
@@ -100,19 +104,19 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
 
       <div className="finance-summary" aria-live="polite">
         <article className="finance-stat">
-          <small>Të hyrat zyrtare</small>
-          <strong>{amount(report?.income ?? null)}</strong>
-          <span>Vetëm nga raportet e publikuara</span>
+          <small>{reportedClosingBalance ? "Të hyrat nga anëtarësia" : "Të hyrat zyrtare"}</small>
+          <strong>{amount(documentedIncome)}</strong>
+          <span>{reportedClosingBalance ? "Sipas raportit historik 2016" : "Vetëm nga raportet e publikuara"}</span>
         </article>
         <article className="finance-stat">
-          <small>Shpenzimet zyrtare</small>
-          <strong>{amount(report?.expenses ?? null)}</strong>
-          <span>Vetëm nga raportet e publikuara</span>
+          <small>{reportedClosingBalance ? "Shpenzimet sipas dokumentit" : "Shpenzimet zyrtare"}</small>
+          <strong>{amount(documentedExpenses)}</strong>
+          <span>{reportedClosingBalance ? "Sipas raportit historik 2016" : "Vetëm nga raportet e publikuara"}</span>
         </article>
         <article className="finance-stat dark">
-          <small>Diferenca hyrje – dalje</small>
+          <small>{reportedClosingBalance ? `Gjendja më ${selectedSource?.endingDate}` : "Diferenca hyrje – dalje"}</small>
           <strong>{amount(balance)}</strong>
-          <span>Nuk është gjendja bankare</span>
+          <span>{reportedClosingBalance ? "Përfshin mjetet e bartura nga 2015" : "Nuk është gjendja bankare"}</span>
         </article>
       </div>
 
@@ -141,7 +145,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
 
         <article className="finance-panel finance-categories-panel">
           <div className="finance-panel-heading"><div><span className="finance-panel-label">ZËRAT E PUBLIKUAR</span><h3>Sipas kategorive</h3></div></div>
-          {sourceSelected && <p className="finance-source-caption">Burimi: pasqyra e shpenzimeve Janar–Dhjetor 2025, e dërguar nga Shoqata. Të hyrat nuk janë të dokumentuara këtu.</p>}
+          {sourceSelected && selectedSource && <p className="finance-source-caption">Burimi: {selectedSource.sourceAttribution}. {selectedSource.figuresStatus}</p>}
           <div className="finance-tabs" role="group" aria-label="Lloji i zërave">
             <button type="button" className={direction === "OUT" ? "active" : ""} aria-pressed={direction === "OUT"} onClick={() => setDirection("OUT")}>Shpenzime</button>
             <button type="button" className={direction === "IN" ? "active" : ""} aria-pressed={direction === "IN"} onClick={() => setDirection("IN")}>Të hyra</button>
@@ -174,22 +178,21 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
         </article>
       </div>
 
-      {selectedYear === source2025.year && (
-        <aside className="finance-2025-source" aria-labelledby="finance-2025-source-title">
+      {selectedSource && (
+        <aside className="finance-2025-source" aria-labelledby="finance-source-heading">
           <div className="finance-source-head">
             <div>
-              <span className="eyebrow">PASQYRA E FONDIT · 2025</span>
-              <h3 id="finance-2025-source-title">Shpenzimet sipas dokumentit</h3>
+              <span className="eyebrow">DOKUMENT FINANCIAR · {selectedYear}</span>
+              <h3 id="finance-source-heading">{selectedSource.sourceTitle}</h3>
             </div>
-            <span className="finance-report-year">2025</span>
+            <span className="finance-report-year">{selectedYear}</span>
           </div>
           <div className="finance-source-summary">
-            <div><small>Shpenzime të listuara në CHF</small><strong>{franc(source2025.entries.filter(item => item.currency === "CHF").reduce((sum,item) => sum + item.amount,0))} CHF</strong></div>
-            <div><small>Shpenzime të listuara në EUR</small><strong>{franc(source2025.entries.filter(item => item.currency === "EUR").reduce((sum,item) => sum + item.amount,0))} EUR</strong></div>
-            <div><small>Fondi i raportuar më {source2025.snapshotDate}</small><strong>{franc(source2025.reportedTotalFundCHF)} CHF</strong><span>Gjendje {franc(source2025.reportedFundCHF)} CHF + depo {franc(source2025.reportedDepositCHF)} CHF</span></div>
+            {selectedSource.highlights.map((item, index) => (
+              <div key={index}><small>{item.label}</small><strong>{franc(item.amount)} {item.currency}</strong></div>
+            ))}
           </div>
-          <p>Dokumenti shënon edhe <strong>{franc(source2025.sourcePrintedExpenseTotalFr)} Fr</strong> si total të shpenzimeve, por zërat janë në dy valuta. Për këtë arsye nuk e paraqesim këtë shifër si total të konvertuar në CHF. Gjithashtu, <strong>{franc(source2025.separatelyMentionedEUR)} EUR (L.L.)</strong> figurojnë veçmas te dritat e fshatit dhe nuk janë llogaritur si shpenzim i Fondit pa konfirmim të natyrës së kontributit.</p>
-          <p className="finance-source-small">Gjendja e fondit është një fotografi financiare e datës {source2025.snapshotDate}, jo diferenca mes të hyrave dhe shpenzimeve të 2025. {source2025.figuresStatus}.</p>
+          {selectedSource.notes.map((note, index) => <p className="finance-source-small" key={index}>{note}</p>)}
         </aside>
       )}
 
@@ -218,7 +221,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
               <thead><tr><th>Data</th><th>Përshkrimi</th><th>Kategoria</th><th>Lloji</th><th>Shuma</th></tr></thead>
               <tbody>{thisEntries.map(item => (
                 <tr key={item.id}>
-                  <td>{item.entryDate}</td>
+                  <td>{item.entryDate === String(selectedYear) ? "Viti " + item.entryDate : /^\d{4}-\d{2}$/.test(item.entryDate) ? item.entryDate.slice(5,7) + "." + item.entryDate.slice(0,4) : item.entryDate}</td>
                   <td><strong>{item.title}</strong>{item.documentUrl && <a href={item.documentUrl} target="_blank" rel="noopener noreferrer"> Dokument ↗</a>}</td>
                   <td>{item.category}</td>
                   <td>{item.direction === "IN" ? "Të hyra" : "Shpenzim"}</td>
