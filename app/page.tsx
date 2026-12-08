@@ -1,4 +1,8 @@
 import Link from "next/link";
+import MembershipInsights, { type MembershipYearSummary } from "@/components/MembershipInsights";
+import ProjectsShowcase from "@/components/ProjectsShowcase";
+import { getV2Members } from "@/lib/v2-members";
+import type { PaymentYear } from "@/data/member-records";
 import {
   formatEventDate,
   formatEventTime,
@@ -9,10 +13,26 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [events, projects] = await Promise.all([getV2Events(), getV2Projects()]);
+  const [events, projects, memberData] = await Promise.all([getV2Events(), getV2Projects(), getV2Members()]);
   const now = new Date();
-  const nextEvent = events.find((event) => event.startsAt >= now) || events[0];
-  const activityCards = projects.slice(0, 3);
+  const upcomingEvent = events.find((event) => event.startsAt >= now);
+  const nextEvent = upcomingEvent || [...events].reverse().find((event) => event.startsAt < now);
+  const activeMembers = memberData.members.filter((member) => !member.archived);
+  const membershipYears: PaymentYear[] = ["2023", "2024", "2025", "2026"];
+  const membershipStats: MembershipYearSummary[] = membershipYears.map((year) => ({
+    year,
+    paid: activeMembers.filter((member) => member.payments[year] > 0).length,
+    amountCHF: activeMembers.reduce((total, member) => total + member.payments[year], 0)
+  }));
+  const projectSummaries = projects.map((project) => ({
+    id: project.id,
+    title: project.title,
+    summary: project.summary,
+    category: project.category,
+    status: project.status,
+    year: project.year,
+    imageUrl: project.imageUrl
+  }));
 
   return (
     <>
@@ -27,6 +47,7 @@ export default async function Home() {
             <Link href="/eventet">Eventet</Link>
             <Link href="/projektet">Projektet</Link>
             <Link href="/antaret">Anëtarët</Link>
+            <a href="#statistikat">Statistikat</a>
             <Link href="/galeria">Galeria</Link>
             <a href="#anetaresia">Anëtarësia</a>
             <Link href="/transparenca">Transparenca</Link>
@@ -56,7 +77,7 @@ export default async function Home() {
         {nextEvent && <section id="eventi" className="section event-section">
           <div className="shell">
             <div className="section-head">
-              <div><span className="eyebrow">EVENTI I ARDHSHËM</span><h2>{nextEvent.title}</h2></div>
+              <div><span className="eyebrow">{upcomingEvent ? "EVENTI I ARDHSHËM" : "NGA AKTIVITETET E MËPARSHME"}</span><h2>{nextEvent.title}</h2></div>
               <Link className="quietLink desktopOnly" href="/eventet">Të gjitha eventet →</Link>
             </div>
             <div className="event-card">
@@ -76,24 +97,9 @@ export default async function Home() {
           </div>
         </section>}
 
-        <section id="aktivitetet" className="section soft">
-          <div className="shell">
-            <div className="section-head">
-              <div><span className="eyebrow">AKTIVITETET E FUNDIT</span><h2>Punë konkrete për Raincën</h2></div>
-              <Link className="quietLink desktopOnly" href="/projektet">Të gjitha projektet →</Link>
-            </div>
-            <div className="cards">
-              {activityCards.map((project, index) => (
-                <article className="activity-card" key={project.id}>
-                  <span className="card-no">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="pill muted">{project.category}</span>
-                  <h3>{project.title}</h3>
-                  <p>{project.summary}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+        <MembershipInsights years={membershipStats} totalMembers={activeMembers.length} updatedAt="07.12.2026" />
+
+        <ProjectsShowcase projects={projectSummaries} />
 
         <section id="anetaresia" className="section membership">
           <div className="shell membership-grid">
