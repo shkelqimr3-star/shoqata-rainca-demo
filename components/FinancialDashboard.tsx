@@ -24,16 +24,32 @@ export type PublicFinancialEntry = {
   documentUrl: string | null;
 };
 export type PublicMembershipYear = { year: number; membersWithPayment: number; recordedCHF: number };
+export type SourceSnapshot = {
+  readonly year: number;
+  readonly sourceTitle: string;
+  readonly sourceAttribution: string;
+  readonly snapshotDate: string;
+  readonly openingBalanceDate: string;
+  readonly openingBalanceCHF: number;
+  readonly reportedFundCHF: number;
+  readonly reportedDepositCHF: number;
+  readonly reportedTotalFundCHF: number;
+  readonly sourcePrintedExpenseTotalFr: number;
+  readonly separatelyMentionedEUR: number;
+  readonly figuresStatus: string;
+  readonly entries: ReadonlyArray<PublicFinancialEntry>;
+};
 
 const palette = ["#245c41", "#a73f45", "#85a894", "#d9aa6c", "#67849b", "#9d8dbe", "#c5a399", "#7d9488"];
 const franc = (value: number) => new Intl.NumberFormat("de-CH", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);
 const nfmt = (value: number) => new Intl.NumberFormat("de-CH", { maximumFractionDigits: 0 }).format(value);
 const amount = (value: number | null) => value === null ? "—" : franc(value) + " CHF";
 
-export default function FinancialDashboard({ reports, entries, membership }: {
+export default function FinancialDashboard({ reports, entries, membership, source2025 }: {
   reports: PublicFinancialReport[];
   entries: PublicFinancialEntry[];
   membership: PublicMembershipYear[];
+  source2025: SourceSnapshot;
 }) {
   const years = useMemo(() =>
     Array.from(new Set([...membership.map(item => item.year), ...reports.map(item => item.year), ...entries.map(item => item.year)]))
@@ -45,7 +61,10 @@ export default function FinancialDashboard({ reports, entries, membership }: {
 
   const report = reports.find(item => item.year === selectedYear) || null;
   const memberYear = membership.find(item => item.year === selectedYear) || null;
-  const thisEntries = entries.filter(item => item.year === selectedYear);
+  const databaseEntries = entries.filter(item => item.year === selectedYear);
+  // A published admin-ledger for 2025 supersedes the source snapshot to avoid double counting.
+  const sourceSelected = selectedYear === source2025.year && databaseEntries.length === 0;
+  const thisEntries: ReadonlyArray<PublicFinancialEntry> = sourceSelected ? source2025.entries : databaseEntries;
   const filtered = thisEntries.filter(item => item.direction === direction && item.currency === currency);
   const grouped = useMemo(() => {
     const totals = new Map<string, number>();
@@ -122,6 +141,7 @@ export default function FinancialDashboard({ reports, entries, membership }: {
 
         <article className="finance-panel finance-categories-panel">
           <div className="finance-panel-heading"><div><span className="finance-panel-label">ZËRAT E PUBLIKUAR</span><h3>Sipas kategorive</h3></div></div>
+          {sourceSelected && <p className="finance-source-caption">Burimi: pasqyra e shpenzimeve Janar–Dhjetor 2025, e dërguar nga Shoqata. Të hyrat nuk janë të dokumentuara këtu.</p>}
           <div className="finance-tabs" role="group" aria-label="Lloji i zërave">
             <button type="button" className={direction === "OUT" ? "active" : ""} aria-pressed={direction === "OUT"} onClick={() => setDirection("OUT")}>Shpenzime</button>
             <button type="button" className={direction === "IN" ? "active" : ""} aria-pressed={direction === "IN"} onClick={() => setDirection("IN")}>Të hyra</button>
@@ -154,6 +174,25 @@ export default function FinancialDashboard({ reports, entries, membership }: {
         </article>
       </div>
 
+      {selectedYear === source2025.year && (
+        <aside className="finance-2025-source" aria-labelledby="finance-2025-source-title">
+          <div className="finance-source-head">
+            <div>
+              <span className="eyebrow">PASQYRA E FONDIT · 2025</span>
+              <h3 id="finance-2025-source-title">Shpenzimet sipas dokumentit</h3>
+            </div>
+            <span className="finance-report-year">2025</span>
+          </div>
+          <div className="finance-source-summary">
+            <div><small>Shpenzime të listuara në CHF</small><strong>{franc(source2025.entries.filter(item => item.currency === "CHF").reduce((sum,item) => sum + item.amount,0))} CHF</strong></div>
+            <div><small>Shpenzime të listuara në EUR</small><strong>{franc(source2025.entries.filter(item => item.currency === "EUR").reduce((sum,item) => sum + item.amount,0))} EUR</strong></div>
+            <div><small>Fondi i raportuar më {source2025.snapshotDate}</small><strong>{franc(source2025.reportedTotalFundCHF)} CHF</strong><span>Gjendje {franc(source2025.reportedFundCHF)} CHF + depo {franc(source2025.reportedDepositCHF)} CHF</span></div>
+          </div>
+          <p>Dokumenti shënon edhe <strong>{franc(source2025.sourcePrintedExpenseTotalFr)} Fr</strong> si total të shpenzimeve, por zërat janë në dy valuta. Për këtë arsye nuk e paraqesim këtë shifër si total të konvertuar në CHF. Gjithashtu, <strong>{franc(source2025.separatelyMentionedEUR)} EUR (L.L.)</strong> figurojnë veçmas te dritat e fshatit dhe nuk janë llogaritur si shpenzim i Fondit pa konfirmim të natyrës së kontributit.</p>
+          <p className="finance-source-small">Gjendja e fondit është një fotografi financiare e datës {source2025.snapshotDate}, jo diferenca mes të hyrave dhe shpenzimeve të 2025. {source2025.figuresStatus}.</p>
+        </aside>
+      )}
+
       <section className="finance-reports-block" aria-label="Raportet e publikuara">
         <div className="finance-report-title">
           <div><span className="eyebrow">DOKUMENTET FINANCIARE</span><h3>{report ? report.title : "Raporti vjetor"}</h3></div>
@@ -173,7 +212,7 @@ export default function FinancialDashboard({ reports, entries, membership }: {
       </section>
       {thisEntries.length > 0 && (
         <section className="finance-entries" aria-label="Regjistrimet financiare të publikuara">
-          <h3>Regjistrimet e publikuara · {selectedYear}</h3>
+          <h3>{sourceSelected ? "Zërat nga pasqyra e shpenzimeve" : "Regjistrimet e publikuara"} · {selectedYear}</h3>
           <div className="finance-table-wrap">
             <table>
               <thead><tr><th>Data</th><th>Përshkrimi</th><th>Kategoria</th><th>Lloji</th><th>Shuma</th></tr></thead>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import FinancialDashboard from "@/components/FinancialDashboard";
+import { finance2025Source } from "@/data/finance-2025-source";
 import { getV2Members } from "@/lib/v2-members";
 import {
   formatMoney,
@@ -57,7 +58,7 @@ export default async function TransparencyPage() {
         </section>
 
         <div className="shell finance-dashboard-shell">
-          <FinancialDashboard reports={dashboardReports} entries={dashboardEntries} membership={membershipYears} />
+          <FinancialDashboard reports={dashboardReports} entries={dashboardEntries} membership={membershipYears} source2025={finance2025Source} />
         </div>
 
         <section className="section soft">
