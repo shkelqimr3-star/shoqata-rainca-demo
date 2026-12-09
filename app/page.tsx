@@ -114,8 +114,6 @@ export default async function Home() {
           <FinancialDashboard reports={dashboardReports} entries={dashboardEntries} membership={financeMembershipYears} sources={financialSources} embedded />
         </div>
 
-        <ProjectArchive projects={projectSummaries} home />
-
         <section id="anetaresia" className="section membership rainca-payments-home">
           <div className="shell">
             <div className="payment-section-heading">
@@ -127,6 +125,8 @@ export default async function Home() {
             <PaymentMethods bank={publicPaymentBank(settings)} home donationNote={settings.donationNote} germanyPaymentNote={settings.germanyPaymentNote}/>
           </div>
         </section>
+
+        <ProjectArchive projects={projectSummaries} home />
 
         <section id="transparenca" className="section">
           <div className="shell transparency">
