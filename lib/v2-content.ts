@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { documentedProjects } from "@/data/documented-projects";
 
 export type V2Event = {
   id: string;
@@ -117,6 +118,26 @@ export async function ensureV2ContentTables() {
       2026
     );
   }
+
+  // Import documented public projects once. Existing administrator records are respected.
+  await prisma.$transaction(async (tx) => {
+    const imported = await tx.$queryRaw<Array<{key:string}>>`
+      insert into v2_meta(key, value) values ('documented_projects_2026_12_09', '1')
+      on conflict (key) do nothing returning key
+    `;
+    if (!imported.length) return;
+    for (const project of documentedProjects) {
+      await tx.$executeRaw`
+        insert into v2_projects (id,title,summary,category,status,year,image_url,published)
+        values (${project.id},${project.title},${project.summary},${project.category},${project.status},${project.year},${project.photos[0].src},true)
+        on conflict (id) do nothing
+      `;
+      if (project.id === "project-kindergarten-2026") {
+        await tx.$executeRaw`update v2_projects set image_url=${project.photos[0].src}
+          where id=${project.id} and (image_url is null or image_url='')`;
+      }
+    }
+  });
 
   return true;
 }

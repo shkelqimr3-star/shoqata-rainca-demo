@@ -1,0 +1,105 @@
+// Historical project photographs and facts from the supplied public posts.
+// Dates of posts are not treated as completion dates. No unverified budgets.
+export const documentedProjects = [
+  {
+    "id": "project-lighting-2025",
+    "title": "Ndërrimi i ndriçimit publik",
+    "summary": "Shoqata Rainca financoi ndërrimin e ndriçimit publik; Forumi Rinor Raincë kontribuoi në organizimin dhe realizimin e punimeve.",
+    "category": "Infrastrukturë",
+    "status": "Përfunduar",
+    "year": 2025,
+    "dateLabel": "05.12.2025 · realizimi",
+    "funding": "Shoqata Rainca · 2’600 EUR sipas pasqyrës së shpenzimeve 2025. Kontributi shtesë prej 100 EUR është i shënuar veçmas dhe mbetet për sqarim.",
+    "source": "Forumi Rinor Raincë · postimi 05.12.2025",
+    "finance": true,
+    "photos": [
+      {
+        "src": "/projektet/ndricimi.jpeg",
+        "alt": "Postimi me fotografi të punimeve të ndriçimit publik",
+        "position": "50% 48%"
+      }
+    ]
+  },
+  {
+    "id": "project-cardio-2025",
+    "title": "Dy pajisje profesionale për kardio",
+    "summary": "Shoqata Rainca dhuroi dy pajisje profesionale për kardio në fitnesin e fshatit. Rinia e Raincës u kujdes për pastrimin e sallës.",
+    "category": "Rini & Sport",
+    "status": "Dhuruar",
+    "year": 2025,
+    "dateLabel": "05.10.2025 · postimi",
+    "funding": "Donacion i Shoqatës Rainca. Shuma e veçantë e pajisjeve nuk është konfirmuar.",
+    "source": "Rainca Info · postimi 05.10.2025",
+    "finance": false,
+    "photos": [
+      {
+        "src": "/projektet/kardio.jpeg",
+        "alt": "Dy pajisjet e kardios në fitnesin e Raincës",
+        "position": "50% 57%"
+      }
+    ]
+  },
+  {
+    "id": "project-furniture-2025",
+    "title": "Tavolina dhe karrige për Raincën",
+    "summary": "Kryetari dhe grupi përgatitën tavolina dhe karrige për Raincën. Sipas njoftimit, nisja nga Zvicra ishte planifikuar për ditën pas postimit.",
+    "category": "Arsim",
+    "status": "Përgatitur për transport",
+    "year": 2025,
+    "dateLabel": "05.07.2025 · postimi",
+    "funding": "Kontribut në materiale dhe angazhim vullnetar; përfituesi i saktë, shuma dhe mbërritja nuk janë dokumentuar në postim.",
+    "source": "Shoqata-Rainca · postimi 05.07.2025",
+    "finance": false,
+    "photos": [
+      {
+        "src": "/projektet/mobiliet.jpeg",
+        "alt": "Tavolina dhe karrige të përgatitura për Raincën",
+        "position": "50% 54%"
+      },
+      {
+        "src": "/projektet/transporti.webp",
+        "alt": "Mobiliet e ngarkuara për transport nga Zvicra",
+        "position": "50% 49%"
+      }
+    ]
+  },
+  {
+    "id": "project-sauna-2025",
+    "title": "Sauna për fitnesin e Raincës",
+    "summary": "Fitnesi i Raincës u mbështet me një saunë të dhuruar nga Hajrush Bajrami; transportin falas nga Zvicra e ofroi Elkam Sylejmani.",
+    "category": "Rini & Sport",
+    "status": "Donacion",
+    "year": 2025,
+    "dateLabel": "16.01.2025 · postimi",
+    "funding": "Donacion personal dhe transport falas, jo shpenzim i konfirmuar i fondit të Shoqatës.",
+    "source": "Rainca Info · postimi i shpërndarë nga Shoqata-Rainca, 16.01.2025",
+    "finance": false,
+    "photos": [
+      {
+        "src": "/projektet/sauna.jpeg",
+        "alt": "Postimi me fotografitë e saunës së dhuruar",
+        "position": "50% 65%"
+      }
+    ]
+  },
+  {
+    "id": "project-kindergarten-2026",
+    "title": "Instalimi i klimës në çerdhe",
+    "summary": "Pas kërkesës së edukatoreve, Shoqata Rainca financoi një pajisje klime për çerdhen, për kushte më të përshtatshme gjatë temperaturave të larta.",
+    "category": "Arsim",
+    "status": "Përfunduar",
+    "year": 2026,
+    "dateLabel": "14 shtator · postimi; viti nuk shfaqet në fotografi",
+    "funding": "Financuar nga Shoqata Rainca. Shuma nuk është konfirmuar.",
+    "source": "Shoqata-Rainca · postimi 14 shtator; regjistri ekzistues e rendit në 2026",
+    "finance": false,
+    "photos": [
+      {
+        "src": "/projektet/klima.jpeg",
+        "alt": "Pajisja e klimës e montuar në objektin e çerdhes",
+        "position": "50% 38%"
+      }
+    ]
+  }
+];
+export type DocumentedProject = (typeof documentedProjects)[number];

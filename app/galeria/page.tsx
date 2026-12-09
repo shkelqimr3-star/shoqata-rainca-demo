@@ -1,10 +1,14 @@
 import Link from "next/link";
+import ProjectArchive from "@/components/ProjectArchive";
+import { publicArchiveProjects } from "@/lib/public-project-archive";
+import { getV2Projects } from "@/lib/v2-content";
 import { getV2Gallery } from "@/lib/v2-gallery";
 
 export const dynamic = "force-dynamic";
 
 export default async function GalleryPage() {
-  const items = await getV2Gallery();
+  const [items, projects] = await Promise.all([getV2Gallery(), getV2Projects()]);
+  const albums=publicArchiveProjects(projects).filter(p=>p.photos.length>0);
   const years = Array.from(new Set(items.map((item) => item.year))).sort((a,b) => b-a);
 
   return (
@@ -18,9 +22,10 @@ export default async function GalleryPage() {
       <main>
         <section className="listing-hero"><div className="shell"><span className="eyebrow light">GALERIA</span><h1>Rainca në fotografi.</h1><p>Foto dhe video nga aktivitetet e Shoqatës, të organizuara sipas vitit dhe eventit.</p></div></section>
 
+        {albums.length>0 && <ProjectArchive projects={albums} gallery />}
         <section className="section">
           <div className="shell">
-            {items.length === 0 ? <div className="public-empty">Ende nuk ka materiale të publikuara në galeri.</div> :
+            {items.length === 0 ? <div className="public-empty">Ende nuk ka materiale të tjera të publikuara në galeri.</div> :
               years.map((year) => {
                 const yearItems = items.filter((item) => item.year === year);
                 return <section key={year} className="gallery-year">

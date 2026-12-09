@@ -1,6 +1,7 @@
 import Link from "next/link";
 import MembershipInsights, { type MembershipYearSummary } from "@/components/MembershipInsights";
-import ProjectsShowcase from "@/components/ProjectsShowcase";
+import ProjectArchive from "@/components/ProjectArchive";
+import { publicArchiveProjects } from "@/lib/public-project-archive";
 import FinancialDashboard from "@/components/FinancialDashboard";
 import { financialSources } from "@/data/finance-sources";
 import { getV2FinancialReports, getV2FinancialEntries } from "@/lib/v2-transparency";
@@ -40,15 +41,7 @@ export default async function Home() {
   }));
 
   const financeMembershipYears = membershipStats.map(item => ({ year: Number(item.year), membersWithPayment: item.paid, recordedCHF: item.amountCHF }));
-  const projectSummaries = projects.map((project) => ({
-    id: project.id,
-    title: project.title,
-    summary: project.summary,
-    category: project.category,
-    status: project.status,
-    year: project.year,
-    imageUrl: project.imageUrl
-  }));
+  const projectSummaries = publicArchiveProjects(projects);
 
   return (
     <>
@@ -119,7 +112,7 @@ export default async function Home() {
           <FinancialDashboard reports={dashboardReports} entries={dashboardEntries} membership={financeMembershipYears} sources={financialSources} embedded />
         </div>
 
-        <ProjectsShowcase projects={projectSummaries} />
+        <ProjectArchive projects={projectSummaries} home />
 
         <section id="anetaresia" className="section membership">
           <div className="shell membership-grid">
