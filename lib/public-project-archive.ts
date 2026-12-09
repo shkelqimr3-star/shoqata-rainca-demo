@@ -10,7 +10,10 @@ export function publicArchiveProjects(projects: V2Project[]): ArchiveProject[] {
   return projects.map(project => {
     const info = documentedProjects.find(item => item.id === project.id);
     const photos: ProjectPhoto[] = [];
-    if (project.imageUrl) photos.push({src:project.imageUrl,alt:project.title,position:info?.photos.find(p => p.src === project.imageUrl)?.position});
+    const isLegacyScreenshot =
+      (project.id === "project-sauna-2025" && project.imageUrl === "/projektet/sauna.jpeg") ||
+      (project.id === "project-lighting-2025" && project.imageUrl === "/projektet/ndricimi.jpeg");
+    if (project.imageUrl && !isLegacyScreenshot) photos.push({src:project.imageUrl,alt:project.title,position:info?.photos.find(p => p.src === project.imageUrl)?.position});
     for (const photo of info?.photos || []) if (!photos.some(p => p.src === photo.src)) photos.push(photo);
     return {id:project.id,title:project.title,summary:project.summary,category:project.category,status:project.status,year:project.year,
       imageUrl:photos[0]?.src ?? null,budget:project.budget,photos,dateLabel:info?.dateLabel,funding:info?.funding,source:info?.source,finance:info?.finance};
