@@ -129,6 +129,35 @@ export const documentedProjects = [
       "position": "50% 45%"
     }
   ]
+},
+{
+  "id": "project-tournament-2026",
+  "title": "Turneu i Diasporës “Berat Mahmuti” 2026",
+  "summary": "Turneu i futbollit i organizuar nga KF Rainca dhe Forumi Rinor Raincë, më 24–26 korrik 2026.",
+  "category": "Rini & Sport",
+  "status": "Përfunduar",
+  "year": 2026,
+  "dateLabel": "24–26.07.2026 · Paraqitja e ekipeve: 03.07.2026 · Shorti: 22.07.2026",
+  "funding": "Sipas posterit, shpërblimet e shpallura ishin 1’200 EUR për vendin e parë dhe 400 EUR për vendin e dytë; pjesëmarrja 50 EUR për ekip. Këto janë kushtet e shpallura të turneut, jo shpenzime të konfirmuara të fondit të Shoqatës. Posteri mban logon e Shoqatës Rainca; kontributi i saj financiar nuk është dokumentuar këtu.",
+  "source": "Posteri i Turneut të Diasporës 2026 dhe fotografitë e dërguara për arkiv. Regjistrimet në poster i përkasin aktivitetit të kaluar.",
+  "finance": false,
+  "photos": [
+    {
+      "src": "/projektet/turneu-2026-ekipet.webp",
+      "alt": "Ekipet e rreshtuara në fushë dhe publiku gjatë turneut",
+      "position": "50% 54%"
+    },
+    {
+      "src": "/projektet/turneu-2026-ndeshja.jpeg",
+      "alt": "Ndeshje futbolli gjatë Turneut të Diasporës",
+      "position": "50% 63%"
+    },
+    {
+      "src": "/projektet/turneu-2026-poster.jpeg",
+      "alt": "Posteri zyrtar i turneut Berat Mahmuti me datat dhe shpërblimet e shpallura",
+      "position": "50% 35%"
+    }
+  ]
 }
 ];
 export type DocumentedProject = (typeof documentedProjects)[number];
