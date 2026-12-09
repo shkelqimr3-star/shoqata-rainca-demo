@@ -159,7 +159,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
         </article>
       </div>
 
-      {selectedSource && (
+      {!embedded && selectedSource && (
         <aside className="finance-2025-source" aria-labelledby="finance-source-heading">
           <div className="finance-source-head">
             <div>
@@ -175,6 +175,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
         </aside>
       )}
 
+      {!embedded && (
       <section className="finance-reports-block" aria-label="Raportet e publikuara">
         <div className="finance-report-title">
           <div><span className="eyebrow">DOKUMENTET FINANCIARE</span><h3>{report ? report.title : "Raporti vjetor"}</h3></div>
@@ -192,6 +193,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
           </div>
         )}
       </section>
+      )}
       {!embedded && thisEntries.length > 0 && (
         <section className="finance-entries" aria-label="Regjistrimet financiare të publikuara">
           <h3>{sourceSelected ? "Zërat nga pasqyra e shpenzimeve" : "Regjistrimet e publikuara"} · {selectedYear}</h3>

@@ -100,6 +100,35 @@ export const documentedProjects = [
         "position": "50% 38%"
       }
     ]
-  }
+  },
+{
+  "id": "project-maintenance-2026",
+  "title": "Mirëmbajtja e fshatit",
+  "summary": "Pastrim, kositje dhe mirëmbajtje e hapësirave publike të Raincës, të organizuara dhe të mbështetura nga Shoqata.",
+  "category": "Komunitet",
+  "status": "Në vazhdim",
+  "year": 2026,
+  "dateLabel": "Mirëmbajtje e vazhdueshme · data e fotografive nuk është specifikuar",
+  "funding": "Shuma e punimeve të paraqitura në fotografi nuk është konfirmuar.",
+  "source": "Fotografi të mirëmbajtjes së fshatit, të dërguara për arkivin e Shoqatës",
+  "finance": false,
+  "photos": [
+    {
+      "src": "/projektet/mirembajtja-1.jpeg",
+      "alt": "Hapësira e gjelbër dhe ulësja pranë rrugës në Raincë",
+      "position": "50% 40%"
+    },
+    {
+      "src": "/projektet/mirembajtja-2.jpeg",
+      "alt": "Mirëmbajtja e gjelbërimit përgjatë rrugës",
+      "position": "50% 40%"
+    },
+    {
+      "src": "/projektet/mirembajtja-3.jpeg",
+      "alt": "Punime të kositjes dhe pastrimit përgjatë rrugës",
+      "position": "50% 45%"
+    }
+  ]
+}
 ];
 export type DocumentedProject = (typeof documentedProjects)[number];
