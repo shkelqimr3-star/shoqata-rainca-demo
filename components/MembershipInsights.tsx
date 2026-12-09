@@ -13,10 +13,7 @@ export type MembershipYearSummary = {
 type Metric = "paid" | "amount";
 
 const decimal = new Intl.NumberFormat("de-CH");
-const compact = new Intl.NumberFormat("de-CH", {
-  notation: "compact",
-  maximumFractionDigits: 1
-});
+
 
 export default function MembershipInsights({
   years,
@@ -31,8 +28,17 @@ export default function MembershipInsights({
   const [metric, setMetric] = useState<Metric>("paid");
   const current = years.find((item) => item.year === selectedYear) || years[years.length - 1];
   const latest = years.find((item) => item.year === "2026") || years[years.length - 1];
-  const peak = Math.max(1, ...years.map((item) => metric === "paid" ? item.paid : item.amountCHF));
-  const pct = totalMembers > 0 ? Math.round((current.paid / totalMembers) * 100) : 0;
+  const valueFor = (item: MembershipYearSummary) => metric === "paid" ? item.paid : item.amountCHF;
+  const maxValue = Math.max(1, ...years.map(valueFor));
+  const step = metric === "paid" ? 50 : 5000;
+  const ceiling = Math.max(step, Math.ceil(maxValue / step) * step);
+  const x = (index: number) => 46 + (index / Math.max(1, years.length - 1)) * 284;
+  const y = (value: number) => 122 - (value / ceiling) * 92;
+  const points = years.map((item, index) => ({...item, value: valueFor(item), x: x(index), y: y(valueFor(item))}));
+  const line = points.map((point,index) => (index === 0 ? "M " : "L ") + point.x + " " + point.y).join(" ");
+  const area = line + " L " + x(years.length - 1) + " 122 L 46 122 Z";
+  const ratio = totalMembers > 0 ? Math.min(1, Math.max(0, current.paid / totalMembers)) : 0;
+  const pct = Math.round(ratio * 100);
 
   return (
     <section className="section rainca-insights" id="statistikat" aria-labelledby="insights-heading">
@@ -69,66 +75,57 @@ export default function MembershipInsights({
           </div>
         </div>
 
-        <div className="insights-panel">
+        <div className="insights-panel insights-combined">
           <div className="insights-chart-column">
             <div className="insights-panel-top">
               <div>
                 <span className="insights-kicker">GRAFIK INTERAKTIV</span>
-                <h3>Regjistrimet sipas vitit</h3>
+                <h3>Zhvillimi ndër vite</h3>
               </div>
               <div className="insights-metric-switch" role="group" aria-label="Zgjidh llojin e grafikut">
                 <button type="button" className={metric === "paid" ? "active" : ""} onClick={() => setMetric("paid")} aria-pressed={metric === "paid"}>Anëtarë</button>
                 <button type="button" className={metric === "amount" ? "active" : ""} onClick={() => setMetric("amount")} aria-pressed={metric === "amount"}>CHF</button>
               </div>
             </div>
-
-            <div className="insights-chart" role="group" aria-label="Zgjidh vitin nga grafiku">
-              {years.map((item) => {
-                const value = metric === "paid" ? item.paid : item.amountCHF;
-                const height = Math.max(3, (value / peak) * 100);
-                const selected = item.year === selectedYear;
-                return (
-                  <button
-                    className={"insights-chart-item" + (selected ? " selected" : "")}
-                    type="button"
-                    key={item.year}
-                    aria-pressed={selected}
-                    aria-label={item.year + ": " + decimal.format(value) + (metric === "amount" ? " CHF të regjistruara" : " anëtarë me pagesë")}
-                    onClick={() => setSelectedYear(item.year)}
-                  >
-                    <span className="insights-chart-value">{metric === "paid" ? decimal.format(value) : compact.format(value)}</span>
-                    <span className="insights-chart-track">
-                      <span className="insights-chart-bar" style={{ height: String(height) + "%" }} />
-                    </span>
-                    <span className="insights-chart-year">{item.year}</span>
-                  </button>
-                );
-              })}
+            <div className="insights-line-selected" aria-live="polite">
+              <div><strong>{decimal.format(valueFor(current))}{metric === "amount" && <em> CHF</em>}</strong><small>{metric === "paid" ? "Anëtarë me pagesë" : "Shuma e shënuar në listë"}</small></div>
+              <span>{selectedYear}</span>
             </div>
-            <div className="insights-chart-bottom">
-              <span><span className="insights-legend-dot" /> Viti i zgjedhur</span>
-              <span>Kliko mbi një shtyllë për hollësi</span>
+            <svg className="insights-line-svg" viewBox="0 0 360 138" aria-hidden="true">
+              {[ceiling, ceiling / 2, 0].map(tick => <g key={tick}><line x1="46" y1={y(tick)} x2="330" y2={y(tick)} className="insights-line-grid" /><text x="35" y={y(tick) + 3.5} textAnchor="end" className="insights-axis-label">{metric === "amount" && tick >= 1000 ? (tick / 1000) + "k" : decimal.format(tick)}</text></g>)}
+              <path d={area} className="insights-line-area" />
+              <path d={line} className="insights-line-path" />
+              {points.map(point => <g key={point.year}>
+                <circle cx={point.x} cy={point.y} r={selectedYear === point.year ? 6.5 : 4.5} className={selectedYear === point.year ? "insights-point active" : "insights-point"}/>
+                <text x={point.x} y={point.y - 12} textAnchor="middle" className={selectedYear === point.year ? "insights-point-label active" : "insights-point-label"}>{decimal.format(point.value)}</text>
+                <circle cx={point.x} cy={point.y} r="18" fill="transparent" style={{cursor:"pointer"}} onClick={() => setSelectedYear(point.year)}/>
+              </g>)}
+            </svg>
+            <div className="insights-year-controls" role="group" aria-label="Zgjidh vitin">
+              {years.map(item => <button type="button" key={item.year} className={selectedYear === item.year ? "active" : ""} aria-pressed={selectedYear === item.year} onClick={() => setSelectedYear(item.year)} aria-label={item.year + ": " + decimal.format(valueFor(item)) + (metric === "amount" ? " CHF të regjistruara" : " anëtarë me pagesë")}>{item.year}</button>)}
             </div>
+            <p className="insights-line-hint">Zgjidh një vit ose kliko mbi një pikë të grafikut.</p>
           </div>
-
-          <div className="insights-detail" aria-live="polite">
-            <span className="insights-detail-kicker">PASQYRA E VITIT</span>
-            <strong className="insights-detail-year">{selectedYear}</strong>
-            <div className="insights-detail-divider" />
-            <p>Anëtarë me pagesë të regjistruar</p>
-            <strong className="insights-detail-number">{decimal.format(current.paid)}<small> / {decimal.format(totalMembers)}</small></strong>
-            <div className="insights-progress" aria-label={String(pct) + "% e anëtarëve me pagesë"}>
-              <span style={{ width: String(Math.min(100, pct)) + "%" }} />
+          <div className="insights-detail insights-ring-detail" aria-live="polite">
+            <div className="insights-ring-heading"><span className="insights-detail-kicker">PASQYRA E VITIT</span><strong>{selectedYear}</strong></div>
+            <div className="insights-ring-body">
+              <svg viewBox="0 0 132 132" className="insights-ring-svg" role="img" aria-label={pct + "% e listës aktuale me pagesë të regjistruar"}>
+                <circle cx="66" cy="66" r="52" fill="none" stroke="#416653" strokeWidth="12"/>
+                <circle cx="66" cy="66" r="52" fill="none" stroke="#b3d6b9" strokeWidth="12" pathLength="100" strokeDasharray={String(ratio * 100) + " 100"} transform="rotate(-90 66 66)" strokeLinecap="round" className="insights-ring-fill"/>
+                <text x="66" y="66" textAnchor="middle" className="insights-ring-pct">{pct}%</text>
+                <text x="66" y="83" textAnchor="middle" className="insights-ring-label">Me pagesë</text>
+              </svg>
+              <div className="insights-ring-counts">
+                <div><small>Me pagesë</small><strong>{decimal.format(current.paid)}</strong></div>
+                <div><small>Pa pagesë pozitive të regjistruar</small><strong>{decimal.format(Math.max(0,totalMembers-current.paid))}</strong></div>
+                <span>Gjithsej: {decimal.format(totalMembers)} në listën aktuale</span>
+              </div>
             </div>
-            <span className="insights-detail-percent">{pct}% e anëtarëve në listë</span>
-            <div className="insights-detail-amount">
-              <span>Shuma e shënuar në listë</span>
-              <strong>{decimal.format(current.amountCHF)} CHF</strong>
-            </div>
+            <div className="insights-ring-amount"><span>Shuma e shënuar në listë</span><strong>{decimal.format(current.amountCHF)} CHF</strong></div>
             <Link href="/antaret" className="insights-detail-link">Shiko listën e anëtarëve <span aria-hidden="true">↗</span></Link>
           </div>
         </div>
-        <p className="insights-note">* Këto janë regjistrime të anëtarësisë, jo raport financiar i arkëtimeve. Shumat përfshijnë vetëm vlerat e shënuara në listë dhe përditësimet e administratorit.</p>
+        <p className="insights-note">* Përqindjet krahasohen me listën aktuale, jo me numrin historik të anëtarëve. Shumat janë regjistrime në listë, përfshirë përditësimet e administratorit, jo arkëtime të konfirmuara në bankë.</p>
       </div>
     </section>
   );
