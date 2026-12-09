@@ -613,3 +613,27 @@
   .finance-legend-top strong { font-size:11px; }
 }
 @media (max-width:355px) { .finance-year-buttons { grid-template-columns:repeat(3,minmax(0,1fr)); } .finance-categories-body { grid-template-columns:1fr; justify-items:center; } .finance-legend { width:100%; } }
+
+
+/* Single membership chart: finance shows spending, not a second membership chart */
+.finance-membership-compact { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 24px; padding:13px 16px; margin-bottom:10px; border:1px solid #dfe9df; border-radius:14px; background:#f6f8f4; }
+.finance-membership-compact > div { display:grid; gap:4px; min-width:0; }
+.finance-membership-compact small { color:#526b59; font-size:11px; font-weight:750; }
+.finance-membership-compact strong { color:#173d2b; font-size:clamp(22px,2.7vw,32px); line-height:1.15; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+.finance-membership-compact span { color:#65756a; font-size:11px; line-height:1.5; }
+.finance-membership-compact a { flex-shrink:0; font-size:12px; }
+.finance-panel-grid.finance-single-chart { grid-template-columns:minmax(0,1fr); }
+.finance-single-chart .finance-categories-body { grid-template-columns:clamp(150px,23vw,220px) minmax(0,1fr); gap:clamp(18px,4vw,48px); padding:8px 0 4px; }
+.finance-single-chart .finance-donut { width:clamp(145px,22vw,210px); height:clamp(145px,22vw,210px); }
+.finance-single-chart .finance-donut > div { width:70%; height:70%; }
+.finance-single-chart .finance-donut strong { font-size:clamp(18px,2.3vw,26px); }
+.finance-single-chart .finance-legend { gap:10px; }
+.finance-single-chart .finance-legend-top { font-size:12px; }
+@media(max-width:600px) {
+  .finance-membership-compact { padding:12px; gap:8px; }
+  .finance-single-chart .finance-categories-body { grid-template-columns:116px minmax(0,1fr); gap:12px; padding:3px 0; align-items:start; }
+  .finance-single-chart .finance-donut { width:114px; height:114px; }
+  .finance-single-chart .finance-donut strong { font-size:14px; }
+  .finance-single-chart .finance-legend-top { font-size:11px; }
+}
+@media(max-width:355px) { .finance-single-chart .finance-categories-body { grid-template-columns:1fr; justify-items:center; } }

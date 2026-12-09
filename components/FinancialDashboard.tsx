@@ -40,7 +40,6 @@ export type SourceSnapshot = {
 
 const palette = ["#245c41", "#a73f45", "#85a894", "#d9aa6c", "#67849b", "#9d8dbe", "#c5a399", "#7d9488"];
 const franc = (value: number) => new Intl.NumberFormat("de-CH", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);
-const nfmt = (value: number) => new Intl.NumberFormat("de-CH", { maximumFractionDigits: 0 }).format(value);
 const amount = (value: number | null) => value === null ? "—" : franc(value) + " CHF";
 
 export default function FinancialDashboard({ reports, entries, membership, sources, embedded = false }: {
@@ -79,9 +78,6 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
     return `${palette[index % palette.length]} ${before}% ${progress}%`;
   });
   const donutBg = grouped.length ? `conic-gradient(${slices.join(", ")})` : "conic-gradient(#e9efea 0 100%)";
-  const memberPeak = Math.max(1, ...membership.map(item => item.recordedCHF));
-  const [memberMetric, setMemberMetric] = useState<"CHF" | "members">("CHF");
-  const memberCountPeak = Math.max(1, ...membership.map(item => item.membersWithPayment));
   const documentedIncome = report?.income ?? selectedSource?.annualIncomeCHF ?? null;
   const documentedExpenses = report?.expenses ?? selectedSource?.annualExpensesCHF ?? null;
   const balance = report?.income != null && report.expenses != null
@@ -95,7 +91,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
         <div>
           <span className="eyebrow">PANEL FINANCIAR INTERAKTIV</span>
           <h2 id="finance-dashboard-title">Transparencë me shifra të qarta.</h2>
-          <p>Eksploro vitet, pagesat e anëtarësisë dhe raportet financiare që Shoqata ka publikuar.</p>
+          <p>Shiko si janë përdorur fondet e Shoqatës, sipas viteve, kategorive dhe valutave.</p>
         </div>
       </div>
       <div className="finance-year-toolbar">
@@ -121,35 +117,14 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
         )}
       </div>
 
-      <div className="finance-panel-grid">
-        <article className="finance-panel finance-members-panel">
-          <div className="finance-panel-heading">
-            <div><span className="finance-panel-label">LISTA E ANËTARËVE</span><h3>Pagesat e regjistruara</h3></div>
-            <span className="finance-status-label">Burim: lista 07.12.2026 + Admin</span>
-          </div>
-          <div className="finance-members-stats">
-            <div><small>Shuma e shënuar · {selectedYear}</small><strong>{memberYear ? franc(memberYear.recordedCHF) + " CHF" : "—"}</strong></div>
-            <div><small>Anëtarë me pagesë</small><strong>{memberYear ? nfmt(memberYear.membersWithPayment) : "—"}</strong></div>
-          </div>
-          <div className="finance-compact-controls"><div className="finance-tabs" role="group" aria-label="Lloji i grafikut të anëtarësisë">
-            <button type="button" className={memberMetric === "CHF" ? "active" : ""} aria-pressed={memberMetric === "CHF"} onClick={() => setMemberMetric("CHF")}>CHF</button>
-            <button type="button" className={memberMetric === "members" ? "active" : ""} aria-pressed={memberMetric === "members"} onClick={() => setMemberMetric("members")}>Anëtarë</button>
-          </div></div>
-          <div className="finance-member-chart" role="group" aria-label="Vitet e anëtarësisë; kliko për të zgjedhur">
-            {membership.map(item => (
-              <button key={item.year} type="button" className={selectedYear === item.year ? "selected" : ""} onClick={() => setSelectedYear(item.year)} aria-pressed={selectedYear === item.year} aria-label={`${item.year}: ${memberMetric === "CHF" ? franc(item.recordedCHF) + " CHF të shënuara" : nfmt(item.membersWithPayment) + " anëtarë me pagesë"}`}>
-                <span>{memberMetric === "CHF" ? new Intl.NumberFormat("de-CH", {notation:"compact",maximumFractionDigits:1}).format(item.recordedCHF) : nfmt(item.membersWithPayment)}</span>
-                <span className="finance-member-bar-holder"><span className="finance-member-bar" style={{ height: Math.max(2, memberMetric === "CHF" ? (item.recordedCHF / memberPeak) * 100 : (item.membersWithPayment / memberCountPeak) * 100) + "%" }} /></span>
-                <strong>{item.year}</strong>
-              </button>
-            ))}
-          </div>
-          <p className="finance-method-note">Këto janë pagesa të shënuara në listën e anëtarëve, <strong>jo të hyrat e konfirmuara në bankë</strong>. Shumat mbi ose nën 100 CHF ruhen siç janë regjistruar.</p>
-          <Link className="finance-text-link" href="/antaret">Shiko regjistrin e anëtarëve ↗</Link>
-        </article>
+      {memberYear && <div className="finance-membership-compact" aria-live="polite">
+        <div><small>Pagesat e shënuara nga anëtarësia · {selectedYear}</small><strong>{franc(memberYear.recordedCHF)} CHF</strong><span>Sipas listës së anëtarëve; jo të hyrat e konfirmuara në bankë.</span></div>
+        <Link href="/#statistikat" className="finance-text-link">Grafiku i anëtarësisë ↗</Link>
+      </div>}
 
+      <div className="finance-panel-grid finance-single-chart">
         <article className="finance-panel finance-categories-panel">
-          <div className="finance-panel-heading"><div><span className="finance-panel-label">ZËRAT E PUBLIKUAR</span><h3>Sipas kategorive</h3></div></div>
+          <div className="finance-panel-heading"><div><span className="finance-panel-label">ZËRAT E PUBLIKUAR</span><h3>{direction === "OUT" ? "Ku janë përdorur paratë?" : "Të hyrat sipas kategorive"}</h3></div></div>
           {sourceSelected && selectedSource && <p className="finance-source-caption">Burimi: {selectedSource.sourceAttribution}. {selectedSource.figuresStatus}</p>}
           <div className="finance-compact-controls"><div className="finance-tabs" role="group" aria-label="Lloji i zërave">
             <button type="button" className={direction === "OUT" ? "active" : ""} aria-pressed={direction === "OUT"} onClick={() => setDirection("OUT")}>Shpenzime</button>
