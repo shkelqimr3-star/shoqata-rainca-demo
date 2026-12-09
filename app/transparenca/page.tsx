@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { publicPaymentBank } from "@/data/payment-source";
 import FinancialDashboard from "@/components/FinancialDashboard";
 import { financialSources } from "@/data/finance-sources";
 import { getV2Members } from "@/lib/v2-members";
@@ -81,7 +82,7 @@ export default async function TransparencyPage() {
         <section className="section donation-bank-strip">
           <div className="shell bank-strip-grid">
             <div><span className="eyebrow light">ANËTARËSIA</span><h2>{settings.membershipFee} {settings.currency} / vit</h2></div>
-            <div><span>IBAN</span><strong>{settings.iban || "Do të publikohet pasi të verifikohet nga Shoqata."}</strong></div>
+            <div><span>IBAN</span><strong>{publicPaymentBank(settings).iban}</strong><Link href="/#anetaresia" className="text-link-light">Mënyrat e pagesës →</Link></div>
           </div>
         </section>
       </main>

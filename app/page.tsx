@@ -1,10 +1,12 @@
 import Link from "next/link";
+import PaymentMethods from "@/components/PaymentMethods";
+import { publicPaymentBank } from "@/data/payment-source";
 import MembershipInsights, { type MembershipYearSummary } from "@/components/MembershipInsights";
 import ProjectArchive from "@/components/ProjectArchive";
 import { publicArchiveProjects } from "@/lib/public-project-archive";
 import FinancialDashboard from "@/components/FinancialDashboard";
 import { financialSources } from "@/data/finance-sources";
-import { getV2FinancialReports, getV2FinancialEntries } from "@/lib/v2-transparency";
+import { getV2FinancialReports, getV2FinancialEntries, getV2TransparencySettings } from "@/lib/v2-transparency";
 import { getV2Members } from "@/lib/v2-members";
 import type { PaymentYear } from "@/data/member-records";
 import {
@@ -17,7 +19,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [events, projects, memberData, reports, entries] = await Promise.all([getV2Events(), getV2Projects(), getV2Members(), getV2FinancialReports(), getV2FinancialEntries()]);
+  const [events, projects, memberData, reports, entries, settings] = await Promise.all([getV2Events(), getV2Projects(), getV2Members(), getV2FinancialReports(), getV2FinancialEntries(), getV2TransparencySettings()]);
   const now = new Date();
   const upcomingEvent = events.find((event) => event.startsAt >= now);
   const nextEvent = upcomingEvent;
@@ -114,18 +116,15 @@ export default async function Home() {
 
         <ProjectArchive projects={projectSummaries} home />
 
-        <section id="anetaresia" className="section membership">
-          <div className="shell membership-grid">
-            <div>
-              <span className="eyebrow light">ANËTARËSIA</span>
-              <h2>Një tarifë.<br />Një pasqyrë e qartë.</h2>
-              <p>Anëtarët regjistrohen nga administratori i Shoqatës. Pagesat ruhen sipas vitit dhe shfaqen në listën e anëtarëve.</p>
+        <section id="anetaresia" className="section membership rainca-payments-home">
+          <div className="shell">
+            <div className="payment-section-heading">
+              <span className="eyebrow light">ANËTARËSIA & DONACIONET</span>
+              <h2>Kontribuo për Raincën.</h2>
+              <p>Pagesa vjetore e anëtarësisë dhe donacionet vullnetare. Të dhënat e pagesave ruhen sipas vitit nga administratori i Shoqatës.</p>
               <Link className="text-link-light" href="/antaret">Shiko listën e anëtarëve →</Link>
             </div>
-            <div className="fee">
-              <span>Anëtarësia vjetore</span><strong>100</strong><em>CHF</em>
-              <small>Pagesa me QR / bankë. Mënyrat automatike do të shtohen pasi të aktivizohen zyrtarisht.</small>
-            </div>
+            <PaymentMethods bank={publicPaymentBank(settings)} home donationNote={settings.donationNote} germanyPaymentNote={settings.germanyPaymentNote}/>
           </div>
         </section>
 

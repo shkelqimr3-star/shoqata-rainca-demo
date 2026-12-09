@@ -1,4 +1,6 @@
 import Link from "next/link";
+import PaymentMethods from "@/components/PaymentMethods";
+import { publicPaymentBank } from "@/data/payment-source";
 import {
   formatMoney,
   formatPublicDate,
@@ -20,28 +22,7 @@ export default async function DonationsPage() {
       <main>
         <section className="listing-hero"><div className="shell"><span className="eyebrow light">DONACIONET</span><h1>Mbështet Raincën.</h1><p>Donacionet janë të ndara nga pagesa vjetore e anëtarësisë.</p></div></section>
 
-        <section className="section">
-          <div className="shell donation-public-grid">
-            <article className="donation-bank-card">
-              <span className="eyebrow">TRANSFER BANKAR</span>
-              <h2>{settings.associationName}</h2>
-              <dl>
-                <div><dt>IBAN</dt><dd>{settings.iban || "Ende pa u publikuar"}</dd></div>
-                <div><dt>Banka</dt><dd>{settings.bankName || "—"}</dd></div>
-                <div><dt>BIC / SWIFT</dt><dd>{settings.bic || "—"}</dd></div>
-              </dl>
-              {settings.donationNote && <p>{settings.donationNote}</p>}
-              {settings.germanyPaymentNote && <div className="public-details"><strong>Pagesa nga Gjermania:</strong> {settings.germanyPaymentNote}</div>}
-            </article>
-
-            <article className="donation-qr-card">
-              <span className="eyebrow">QR</span>
-              <h2>Pagesa me QR</h2>
-              {settings.qrUrl ? <img src={settings.qrUrl} alt="QR pagesa e Shoqatës Rainca" /> : <div className="qr-placeholder">QR do të shfaqet pasi të vendoset nga Admini.</div>}
-              <small>Kontrollo gjithmonë përfituesin dhe shumën para konfirmimit.</small>
-            </article>
-          </div>
-        </section>
+        <section className="section"><div className="shell"><PaymentMethods bank={publicPaymentBank(settings)} donationNote={settings.donationNote} germanyPaymentNote={settings.germanyPaymentNote}/></div></section>
 
         <section className="section soft">
           <div className="shell">
