@@ -20,7 +20,7 @@ export default async function Home() {
   const [events, projects, memberData, reports, entries] = await Promise.all([getV2Events(), getV2Projects(), getV2Members(), getV2FinancialReports(), getV2FinancialEntries()]);
   const now = new Date();
   const upcomingEvent = events.find((event) => event.startsAt >= now);
-  const nextEvent = upcomingEvent || [...events].reverse().find((event) => event.startsAt < now);
+  const nextEvent = upcomingEvent;
   const activeMembers = memberData.members.filter((member) => !member.archived);
   const membershipYears: PaymentYear[] = ["2023", "2024", "2025", "2026"];
   const membershipStats: MembershipYearSummary[] = membershipYears.map((year) => ({
@@ -86,7 +86,7 @@ export default async function Home() {
         {nextEvent && <section id="eventi" className="section event-section">
           <div className="shell">
             <div className="section-head">
-              <div><span className="eyebrow">{upcomingEvent ? "EVENTI I ARDHSHËM" : "NGA AKTIVITETET E MËPARSHME"}</span><h2>{nextEvent.title}</h2></div>
+              <div><span className="eyebrow">EVENTI I ARDHSHËM</span><h2>{nextEvent.title}</h2></div>
               <Link className="quietLink desktopOnly" href="/eventet">Të gjitha eventet →</Link>
             </div>
             <div className="event-card">
