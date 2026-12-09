@@ -7,6 +7,37 @@ import { finance2025Source } from "./finance-2025-source";
 
 export const financialSources = [
   {
+  "year": 2022,
+  "sourceTitle": "Transporti i nxënësve – shpenzim i dokumentuar",
+  "sourceAttribution": "Shoqata-Rainca, postimi i datës 06.10.2022 dhe fatura e bashkëngjitur",
+  "figuresStatus": "Informacion i pjesshëm: dokumentohet vetëm ky shpenzim, jo raporti financiar vjetor.",
+  "entries": [
+    {
+      "id": "historik-2022-transporti-nxenesve",
+      "year": 2022,
+      "entryDate": "2022",
+      "title": "Bileta autobusi për nxënësit e gjimnazit Raincë–Preshevë (Ditori)",
+      "category": "Arsim",
+      "direction": "OUT",
+      "amount": 1800,
+      "currency": "EUR",
+      "documentUrl": null
+    }
+  ],
+  "highlights": [
+    {
+      "label": "Shuma origjinale e dokumentuar",
+      "amount": 1800,
+      "currency": "EUR"
+    }
+  ],
+  "notes": [
+    "Postimi i 06.10.2022 dokumenton kontributin prej 1’800 EUR për biletat e autobusit. Data e postimit nuk paraqitet si datë e pagesës.",
+    "Nuk kemi pasqyrën e plotë të të hyrave, shpenzimeve apo gjendjes së fondit të vitit 2022. Shuma e konvertuar në CHF është vetëm vlerë krahasuese e këtij zëri.",
+    "Fatura përmban të dhëna të nxënësve; nuk publikohet imazhi i faturës."
+  ]
+},
+  {
     year: 2016,
     sourceTitle: "Raporti financiar 2016",
     sourceAttribution: "Raporti Financiar 2016 – Kryesia 2016–2017",

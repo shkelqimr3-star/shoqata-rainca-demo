@@ -129,13 +129,29 @@ export async function ensureV2ContentTables() {
     for (const project of documentedProjects) {
       await tx.$executeRaw`
         insert into v2_projects (id,title,summary,category,status,year,image_url,published)
-        values (${project.id},${project.title},${project.summary},${project.category},${project.status},${project.year},${project.photos[0].src},true)
+        values (${project.id},${project.title},${project.summary},${project.category},${project.status},${project.year},${project.photos[0]?.src ?? null},true)
         on conflict (id) do nothing
       `;
       if (project.id === "project-kindergarten-2026") {
-        await tx.$executeRaw`update v2_projects set image_url=${project.photos[0].src}
+        await tx.$executeRaw`update v2_projects set image_url=${project.photos[0]?.src ?? null}
           where id=${project.id} and (image_url is null or image_url='')`;
       }
+    }
+  });
+
+  // Import historical posts once; keep all administrator edits and published flags intact.
+  await prisma.$transaction(async (tx) => {
+    const imported = await tx.$queryRaw<Array<{key:string}>>`
+      insert into v2_meta(key, value) values ('historical_activities_2022_2023_v1', '1')
+      on conflict (key) do nothing returning key
+    `;
+    if (!imported.length) return;
+    for (const project of documentedProjects.filter(item => item.id.startsWith("archive-2022-") || item.id.startsWith("archive-2023-"))) {
+      await tx.$executeRaw`
+        insert into v2_projects (id,title,summary,category,status,year,image_url,published)
+        values (${project.id},${project.title},${project.summary},${project.category},${project.status},${project.year},${project.photos[0]?.src ?? null},true)
+        on conflict (id) do nothing
+      `;
     }
   });
 

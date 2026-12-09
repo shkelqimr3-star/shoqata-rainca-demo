@@ -73,6 +73,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
   // A published admin-ledger supersedes the historic snapshot to prevent duplicate expenses.
   const sourceSelected = selectedSource !== null && databaseEntries.length === 0;
   const thisEntries: ReadonlyArray<PublicFinancialEntry> = sourceSelected && selectedSource ? selectedSource.entries : databaseEntries;
+  const partialHistorical2022 = selectedYear === 2022 && sourceSelected;
   const filtered = thisEntries.filter(item => item.direction === direction);
   const missingConversion = filtered.some(item => inCHF(item) === null);
   const approximate = filtered.some(item => item.currency === "EUR" && inCHF(item) !== null);
@@ -119,15 +120,16 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
         </div>
       </div>
 
+      {partialHistorical2022 && <p className="finance-source-caption" role="note"><strong>Pasqyrë e pjesshme · 2022.</strong> Është dokumentuar vetëm një shpenzim për transportin e nxënësve. Nuk kemi raportin vjetor, të hyrat ose gjendjen e fondit.</p>}
       <div className="finance-v3-overview" aria-live="polite">
         <article className="finance-v3-fund">
-          <small>{primaryLabel}</small>
+          <small>{partialHistorical2022 ? "Gjendja e fondit — e padokumentuar" : primaryLabel}</small>
           <strong>{amount(primaryAmount ?? null)}</strong>
-          <span>{fundValue != null ? "Gjendje sipas dokumentit" : "Nuk është gjendja bankare"}</span>
+          <span>{partialHistorical2022 ? "Nuk ka të dhëna për këtë vit" : fundValue != null ? "Gjendje sipas dokumentit" : "Nuk është gjendja bankare"}</span>
           <div className="finance-v3-fund-members"><small>{memberYear ? "Pagesat e shënuara nga anëtarësia" : "Të hyrat nga anëtarësia sipas raportit"} · {selectedYear}</small><strong>{amount(membershipValue)}</strong>{memberYear && <span>Sipas listës; jo arkëtime bankare të konfirmuara.</span>}</div>
         </article>
         <div className="finance-v3-totals">
-          <article><small>Shpenzimet e listuara</small><strong>{spendingTotal !== null ? (spendingApprox ? "≈ " : "") + chf(spendingTotal) : "—"}</strong><span>{spendingIncomplete ? "Mungon kursi i këmbimit" : "Bruto, sipas zërave të dokumentuar"}</span></article>
+          <article><small>{partialHistorical2022 ? "Shpenzimi i dokumentuar" : "Shpenzimet e listuara"}</small><strong>{spendingTotal !== null ? (spendingApprox ? "≈ " : "") + chf(spendingTotal) : "—"}</strong><span>{spendingIncomplete ? "Mungon kursi i këmbimit" : "Bruto, sipas zërave të dokumentuar"}</span></article>
           <article><small>Të hyrat sipas raportit</small><strong>{amount(documentedIncome)}</strong><span>Vetëm shifra të dokumentuara</span></article>
         </div>
       </div>
@@ -140,7 +142,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
         </div>
         {subtotal > 0 && activeCategory ? (
           <div className="finance-v3-chart" aria-live="polite">
-            <div className="finance-v3-total"><small>{missingConversion ? "Totali i pjesshëm" : "Totali i zërave"}</small><strong>{approximate ? "≈ " : ""}{chf(subtotal)}</strong></div>
+            <div className="finance-v3-total"><small>{missingConversion || partialHistorical2022 ? "Totali i pjesshëm" : "Totali i zërave"}</small><strong>{approximate ? "≈ " : ""}{chf(subtotal)}</strong></div>
             <div className="finance-v3-stack" role="group" aria-label="Zgjidh kategorinë nga grafiku">
               {grouped.map((item,index)=><button type="button" key={item.name} aria-pressed={activeCategory.name === item.name} aria-label={item.name + ": " + chf(item.value)} title={item.name + ": " + chf(item.value)} onClick={()=>setCategory(item.name)} style={{flexGrow:item.value/subtotal,background:palette[index%palette.length]}}/>)}
             </div>
