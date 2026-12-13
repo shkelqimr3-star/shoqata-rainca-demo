@@ -842,3 +842,32 @@ main,.shell,.site-header,.nav-wrap { min-width:0; max-width:100%; }
 @media(max-width:820px) { .rainca-payment-grid { grid-template-columns:1fr; } }
 @media(max-width:400px) { .payment-qr-area { grid-template-columns:minmax(0,118px) minmax(0,1fr); gap:9px; padding:9px; } .rainca-payment-card { padding:13px; } .payment-card-top { gap:8px; } .payment-price { font-size:22px; } }
 @media(max-width:320px) { .payment-qr-area { grid-template-columns:1fr; } .payment-qr-crop,.payment-twint-area > img { max-width:180px; margin:auto; } }
+
+
+/* Rainca: interactive multi-location project map */
+.rainca-map-box{border:1px solid #dce5dc;border-radius:18px;overflow:hidden;background:#fff;min-width:0;margin-bottom:20px}
+.rainca-map-heading,.rainca-map-content{padding:clamp(14px,2.4vw,25px)}
+.rainca-map-heading h3{margin:6px 0;font-size:clamp(21px,3vw,30px);color:#244632;letter-spacing:-.03em}
+.rainca-map-heading p,.rainca-map-instruction,.rainca-map-village p{font-size:13px;color:#607568;line-height:1.55;margin:5px 0 10px}
+.rainca-map-frame{position:relative;isolation:isolate;overflow:hidden;background:#e5ebe2}
+.rainca-map-canvas{width:100%;height:clamp(320px,47vw,470px);z-index:0;max-width:100%}
+.rainca-map-message{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:#e8eee6;color:#31553e;font-size:13px}
+.rainca-map-pin{background:transparent!important;border:0!important}
+.rainca-map-pin span{width:32px;height:32px;border:2px solid white;display:grid;place-items:center;border-radius:50%;background:#204b35;color:white;font-size:12px;font-weight:850;box-shadow:0 2px 6px #0005}
+.rainca-map-sites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:13px}
+.rainca-map-sites button{display:flex;align-items:center;gap:8px;min-width:0;text-align:left;background:#f4f7f3;border:1px solid #dce5dc;border-radius:10px;padding:10px;font:inherit;font-size:12px;font-weight:750;color:#31553e;cursor:pointer}
+.rainca-map-sites button[aria-pressed=true]{background:#204b35;color:white;border-color:#204b35}
+.rainca-map-sites button span{font-size:10px;opacity:.8;flex-shrink:0}
+.rainca-map-selected,.rainca-map-village{padding:14px;border:1px solid #e1e9e0;border-radius:12px;margin:12px 0;background:#f6f8f4;min-width:0}
+.rainca-map-selected h4,.rainca-map-village h4{font-size:17px;margin:0 0 4px;color:#244632}
+.rainca-map-selected small{color:#617769;font-size:12px}
+.rainca-map-projects{display:grid;gap:8px;margin:12px 0}
+.rainca-map-project,.rainca-map-record{width:100%;min-width:0;text-align:left;border:1px solid #dce5dc;border-radius:10px;background:white;padding:10px;color:#254631;font:inherit}
+.rainca-map-project{display:flex;align-items:center;gap:10px;cursor:pointer}
+.rainca-map-project img{width:58px;height:58px;object-fit:cover;border-radius:7px;flex-shrink:0}
+.rainca-map-project span{flex:1;min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+.rainca-map-project strong,.rainca-map-record strong{font-size:13px}
+.rainca-map-project small,.rainca-map-record p{font-size:12px;color:#617769;line-height:1.5;margin:4px 0}
+.rainca-map-selected a,.rainca-map-footnote a{font-size:12px;color:#285b3c;text-decoration:underline;font-weight:700}
+.rainca-map-footnote{display:block;color:#637568;font-size:11px;line-height:1.6}
+@media(max-width:360px){.rainca-map-sites{grid-template-columns:1fr}}
