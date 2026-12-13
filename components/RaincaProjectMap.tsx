@@ -11,6 +11,8 @@ const sites:Site[]=[
  {id:"school",name:"Shkolla fillore Zenel Hajdini",address:"Kadri Zeka, Raincë",lat:42.378778,lng:21.700000,symbol:"04",projectIds:[],records:[{title:"Laptop për shkollën fillore Zenel Hajdini",year:2025,category:"Arsim",detail:"1’850 CHF · 27.11.2025, sipas pasqyrës së shpenzimeve janar–dhjetor 2025."}]}
 ];
 const villageIds=["project-lighting-2025","project-maintenance-2026"];
+export const mapRecordYears=sites.flatMap(site=>(site.records||[]).map(record=>record.year));
+export const mapRecordCategories=sites.flatMap(site=>(site.records||[]).map(record=>record.category));
 const visual:Record<string,{icon:string;color:string;label:string}> = {
  fitness:{icon:"✚",color:"#287455",label:"Fitnesi & çerdhja"},
  field:{icon:"⚽",color:"#326a9b",label:"Sport"},
@@ -48,6 +50,7 @@ export default function RaincaProjectMap({projects,year,category,onOpen}:{projec
  const [status,setStatus]=useState<"loading"|"ready"|"error">("loading");
  const details=sites.map(site=>({...site,projects:projects.filter(p=>site.projectIds.includes(p.id)),records:(site.records||[]).filter(r=>(year===null||r.year===year)&&(category==="Të gjitha"||r.category===category))})).filter(s=>s.projects.length||s.records.length);
  const village=projects.filter(p=>villageIds.includes(p.id));
+ const other=projects.filter(p=>!villageIds.includes(p.id)&&!sites.some(site=>site.projectIds.includes(p.id)));
  const visibleKey=details.map(s=>s.id).join(",");
  const active=details.find(s=>s.id===selected)||details[0];
  const count=details.reduce((n,site)=>n+site.projects.length+site.records.length,0);
@@ -89,7 +92,9 @@ export default function RaincaProjectMap({projects,year,category,onOpen}:{projec
    <div className="rainca-map-sites" role="group" aria-label="Vendndodhjet">{details.map(site=><button type="button" key={site.id} aria-pressed={active?.id===site.id} onClick={()=>choose(site.id)}><span className="rainca-map-site-icon" style={{background:visual[site.id].color}}>{visual[site.id].icon}</span><span className="rainca-map-site-copy"><strong>{site.name}</strong><small>{site.projects.length+site.records.length} kontribute</small></span><b aria-hidden="true">↗</b></button>)}</div>
    {active&&<section className="rainca-map-selected" aria-live="polite"><div className="rainca-map-detail-top"><span style={{background:visual[active.id].color}}>{visual[active.id].icon}</span><div><h4>{active.name}</h4><small>{active.address}</small></div><strong>{activeCount}</strong></div><div className="rainca-map-projects">{active.projects.map(projectButton)}{active.records.map(record=><article key={record.title} className="rainca-map-record"><strong>{record.title}</strong><p>{record.detail}</p><Link href="/transparenca">Shiko raportet financiare ↗</Link></article>)}</div><a href={"https://www.google.com/maps?q="+active.lat+","+active.lng} target="_blank" rel="noopener noreferrer">Hap vendndodhjen në Google Maps ↗</a></section>}
    {village.length>0&&<section className="rainca-map-village"><h4>🌿 Projekte në të gjithë Raincën</h4><p>Mirëmbajtja dhe ndriçimi publik shtrihen në gjithë fshatin. Nuk janë kufizuar në një pikë të vetme.</p><div className="rainca-map-projects">{village.map(projectButton)}</div></section>}
-   <small className="rainca-map-footnote">Koordinatat e objekteve janë konfirmuar nga fotografitë e hartës. Projektet e tjera mbeten te Kartat dhe Kronologjia derisa të konfirmohet vendndodhja. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Raporto një problem me hartën.</a></small>
+   {other.length>0&&<details className="rainca-map-village"><summary style={{cursor:"pointer",fontWeight:800,color:"#244632"}}>Projekte të tjera · {other.length}</summary><p>Projektet pa koordinata të konfirmuara. Kliko për të hapur detajet dhe fotografitë.</p><div className="rainca-map-projects">{other.map(projectButton)}</div></details>}
+   {details.length===0&&village.length===0&&other.length===0&&<p role="status">Nuk ka projekte për këtë përzgjedhje. Zgjidh një vit ose kategori tjetër.</p>}
+   <small className="rainca-map-footnote">Koordinatat e objekteve janë konfirmuar nga fotografitë e hartës. Projektet pa koordinata janë të disponueshme te Projektet e tjera. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Raporto një problem me hartën.</a></small>
   </div>
  </div>;
 }

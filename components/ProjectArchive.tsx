@@ -1,21 +1,21 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
 import Link from "next/link";
-import RaincaProjectMap from "@/components/RaincaProjectMap";
+import RaincaProjectMap, {mapRecordYears,mapRecordCategories} from "@/components/RaincaProjectMap";
 import type {ArchiveProject} from "@/lib/public-project-archive";
 
 export default function ProjectArchive({projects,home=false,gallery=false}:{projects:ArchiveProject[];home?:boolean;gallery?:boolean}) {
  const [year,setYear]=useState<number|null>(null);
  const [category,setCategory]=useState("Të gjitha");
  const [timeline,setTimeline]=useState(false);
- const [mapView,setMapView]=useState(false);
+ const mapView=!gallery;
  const [active,setActive]=useState<ArchiveProject|null>(null);
  const [photo,setPhoto]=useState(0);
  const dialog=useRef<HTMLDialogElement>(null);
  const trigger=useRef<HTMLElement|null>(null);
  const eligible=gallery?projects.filter(p=>p.photos.length):projects;
- const years=Array.from(new Set(eligible.map(p=>p.year))).sort((a,b)=>b-a);
- const categories=["Të gjitha",...Array.from(new Set(eligible.map(p=>p.category))).sort((a,b)=>a.localeCompare(b,"sq"))];
+ const years=Array.from(new Set([...eligible.map(p=>p.year),...(!gallery?mapRecordYears:[])])).sort((a,b)=>b-a);
+ const categories=["Të gjitha",...Array.from(new Set([...eligible.map(p=>p.category),...(!gallery?mapRecordCategories:[])])).sort((a,b)=>a.localeCompare(b,"sq"))];
  const filtered=eligible.filter(p=>(year===null||p.year===year)&&(category==="Të gjitha"||p.category===category));
  // Keep all five illustrated archive projects accessible from the home cards.
  const visible=home&&!timeline?filtered.slice().sort((a,b)=>Number(b.photos.length>0)-Number(a.photos.length>0)||b.year-a.year).slice(0,6):filtered;
@@ -34,10 +34,10 @@ export default function ProjectArchive({projects,home=false,gallery=false}:{proj
       <div className="archive-years" role="group" aria-label="Vitet e projekteve">
         {[null,...years].map(y=><button type="button" key={y??"all"} className={year===y?"active":""} aria-pressed={year===y} onClick={()=>setYear(y)}>{y??"Të gjitha vitet"}</button>)}
       </div>
-      <div className="archive-view" role="group" aria-label="Pamja"><button type="button" aria-pressed={!timeline&&!mapView} onClick={()=>{setTimeline(false);setMapView(false)}}>Kartat</button><button type="button" aria-pressed={timeline&&!mapView} onClick={()=>{setTimeline(true);setMapView(false)}}>Kronologjia</button>{!gallery&&<button type="button" aria-pressed={mapView} onClick={()=>setMapView(true)}>Harta</button>}</div>
+      {gallery&&<div className="archive-view" role="group" aria-label="Pamja"><button type="button" aria-pressed={!timeline} onClick={()=>setTimeline(false)}>Kartat</button><button type="button" aria-pressed={timeline} onClick={()=>setTimeline(true)}>Kronologjia</button></div>}
     </div>
     <div className="rainca-project-filters" role="group" aria-label="Kategoritë">{categories.map(c=><button type="button" key={c} className={c===category?"active":""} aria-pressed={c===category} onClick={()=>setCategory(c)}>{c}</button>)}</div>
-    <p className="archive-count" aria-live="polite">{filtered.length} {filtered.length===1?"projekt":"projekte"}{home&&!timeline&&!mapView&&filtered.length>visible.length?" · shfaqen "+visible.length:""}</p>
+    {gallery&&<p className="archive-count" aria-live="polite">{filtered.length} {filtered.length===1?"projekt":"projekte"}</p>}
     {mapView&&<RaincaProjectMap projects={filtered} year={year} category={category} onOpen={open}/>}
     {!mapView&&(visible.length?<div className={timeline?"archive-timeline":"rainca-project-grid"}>{visible.map((p,i)=><article key={p.id} className="rainca-project-card">
       {p.imageUrl?<button type="button" className="archive-photo-button" onClick={e=>open(p,e)} aria-label={"Hap albumin: "+p.title}><img src={p.imageUrl} alt={p.title} loading="lazy" style={{objectPosition:p.photos[0]?.position||"center"}}/><span>{p.photos.length} {p.photos.length===1?"foto":"foto"} · Hap ↗</span></button>:<div className="rainca-project-art" aria-hidden="true"><span className="rainca-project-art-ring"/><span className="rainca-project-art-no">{String(i+1).padStart(2,"0")}</span><span className="rainca-project-art-mark">R.</span></div>}
