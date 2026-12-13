@@ -72,7 +72,7 @@ export default function RaincaProjectMap({projects,year,category,onOpen}:{projec
    map=L.map(host.current,{scrollWheelZoom:false,attributionControl:true,maxZoom:19,minZoom:13}).setView([42.3789,21.6976],16);
    mapRef.current=map;
    if(basemap==="satellite"&&satelliteKey){
-    L.tileLayer("https://api.maptiler.com/maps/satellite-v4/256/{z}/{x}/{y}.jpg?key="+encodeURIComponent(satelliteKey),{maxZoom:19,detectRetina:true,attribution:'<a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">© MapTiler</a> · <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">Imagery providers</a>'}).on("tileerror",()=>{if(!stopped){setSatelliteError(true);setBasemap("street");}}).addTo(map);
+    L.tileLayer("https://api.maptiler.com/maps/satellite-v4/{z}/{x}/{y}.png?key="+encodeURIComponent(satelliteKey),{tileSize:512,zoomOffset:-1,maxZoom:19,crossOrigin:true,detectRetina:true,attribution:'<a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">© MapTiler</a> · <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">Imagery providers</a>'}).on("tileerror",()=>{if(!stopped){setSatelliteError(true);setBasemap("street");}}).addTo(map);
    }else{
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
    }
