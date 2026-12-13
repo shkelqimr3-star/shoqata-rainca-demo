@@ -11,6 +11,8 @@ const sites:Site[]=[
  {id:"school",name:"Shkolla fillore Zenel Hajdini",address:"Kadri Zeka, Raincë",lat:42.378778,lng:21.700000,symbol:"04",projectIds:[],records:[{title:"Laptop për shkollën fillore Zenel Hajdini",year:2025,category:"Arsim",detail:"1’850 CHF · 27.11.2025, sipas pasqyrës së shpenzimeve janar–dhjetor 2025."}]}
 ];
 const villageIds=["project-lighting-2025","project-maintenance-2026"];
+// Public, domain-restricted MapTiler browser key; configure in Vercel and redeploy.
+const satelliteKey=process.env.NEXT_PUBLIC_MAPTILER_KEY?.trim() || "";
 export const mapRecordYears=sites.flatMap(site=>(site.records||[]).map(record=>record.year));
 export const mapRecordCategories=sites.flatMap(site=>(site.records||[]).map(record=>record.category));
 const visual:Record<string,{icon:string;color:string;label:string}> = {
@@ -47,7 +49,7 @@ export default function RaincaProjectMap({projects,year,category,onOpen}:{projec
  const [focusRequest,setFocusRequest]=useState(0);
  const [mapLoaded,setMapLoaded]=useState(false);
  const [selected,setSelected]=useState("fitness");
- const [basemap,setBasemap]=useState<"satellite"|"street">("satellite");
+ const [basemap,setBasemap]=useState<"satellite"|"street">(satelliteKey?"satellite":"street");
  const [satelliteError,setSatelliteError]=useState(false);
  const [status,setStatus]=useState<"loading"|"ready"|"error">("loading");
  const details=sites.map(site=>({...site,projects:projects.filter(p=>site.projectIds.includes(p.id)),records:(site.records||[]).filter(r=>(year===null||r.year===year)&&(category==="Të gjitha"||r.category===category))})).filter(s=>s.projects.length||s.records.length);
@@ -69,8 +71,8 @@ export default function RaincaProjectMap({projects,year,category,onOpen}:{projec
    if(stopped||!host.current)return;
    map=L.map(host.current,{scrollWheelZoom:false,attributionControl:true,maxZoom:19,minZoom:13}).setView([42.3789,21.6976],16);
    mapRef.current=map;
-   if(basemap==="satellite"){
-    L.tileLayer("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg",{maxNativeZoom:14,maxZoom:19,attribution:'<a href="https://cloudless.eox.at">EOxCloudless</a> by <a href="https://eox.at">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016) · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'}).on("tileerror",()=>{if(!stopped){setSatelliteError(true);setBasemap("street");}}).addTo(map);
+   if(basemap==="satellite"&&satelliteKey){
+    L.tileLayer("https://api.maptiler.com/maps/satellite-v4/256/{z}/{x}/{y}.jpg?key="+encodeURIComponent(satelliteKey),{maxZoom:19,detectRetina:true,attribution:'<a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">© MapTiler</a> · <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">Imagery providers</a>'}).on("tileerror",()=>{if(!stopped){setSatelliteError(true);setBasemap("street");}}).addTo(map);
    }else{
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
    }
@@ -102,9 +104,9 @@ export default function RaincaProjectMap({projects,year,category,onOpen}:{projec
  return <div className="rainca-map-box">
   <header className="rainca-map-heading"><span className="eyebrow">RAINCA · HARTA E PROJEKTEVE</span><h3>Kontributet në vendlindje</h3><p>Eksploro projektet sipas vendndodhjes. Filtrat e vitit dhe kategorisë zbatohen edhe në hartë.</p></header>
   <div className="rainca-map-metrics"><div><strong>{details.length}</strong><small>Vendndodhje</small></div><div><strong>{count}</strong><small>Kontribute në pika</small></div><div><strong>{village.length}</strong><small>Në gjithë fshatin</small></div></div>
-  <div className="rainca-map-tools"><div className="rainca-basemap-switch" role="group" aria-label="Pamja e hartës"><button type="button" aria-pressed={basemap==="satellite"} onClick={()=>{setSatelliteError(false);setBasemap("satellite");}}>Satelit</button><button type="button" aria-pressed={basemap==="street"} onClick={()=>setBasemap("street")}>Rrugët</button></div><button type="button" onClick={overview} disabled={!mapLoaded}>⌖ Të gjitha pikat</button></div>
-  <div className="rainca-map-frame"><div ref={host} className="rainca-map-canvas" aria-label="Harta interaktive e Raincës"/>{status!=="ready"&&<div className="rainca-map-message" role="status">{status==="loading"?"Duke hapur hartën…":"Harta nuk u ngarkua. Vendndodhjet mund të zgjidhen më poshtë."}</div>}</div>
-  <p className="rainca-map-imagery-note">{satelliteError?"Pamja satelitore nuk u ngarkua; është hapur harta e rrugëve.":basemap==="satellite"?"Pamje satelitore reale Sentinel-2 (2016, rezolucion rreth 10 m). Pikat GPS janë të sakta, por ndërtesat individuale nuk dallohen qartë.":"Harta reale e rrugëve · OpenStreetMap."} <a href="https://www.google.com/maps?q=42.3789,21.6976&t=k&z=17" target="_blank" rel="noopener noreferrer">Satelit me më shumë hollësi ↗</a></p>
+  <div className="rainca-map-tools"><div className="rainca-basemap-switch" role="group" aria-label="Pamja e hartës">{satelliteKey&&<button type="button" aria-pressed={basemap==="satellite"} onClick={()=>{setSatelliteError(false);setBasemap("satellite");}}>Satelit HD</button>}<button type="button" aria-pressed={basemap==="street"} onClick={()=>setBasemap("street")}>Rrugët</button></div><button type="button" onClick={overview} disabled={!mapLoaded}>⌖ Të gjitha pikat</button></div>
+  <div className="rainca-map-frame"><div ref={host} className="rainca-map-canvas" aria-label="Harta interaktive e Raincës"/>{basemap==="satellite"&&satelliteKey&&<a href="https://www.maptiler.com/" target="_blank" rel="noopener noreferrer" aria-label="MapTiler" style={{position:"absolute",bottom:12,left:10,zIndex:1}}><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler" width={90} style={{display:"block",maxWidth:"90px",background:"#ffffffd9",padding:3,borderRadius:4}}/></a>}{status!=="ready"&&<div className="rainca-map-message" role="status">{status==="loading"?"Duke hapur hartën…":"Harta nuk u ngarkua. Vendndodhjet mund të zgjidhen më poshtë."}</div>}</div>
+  <p className="rainca-map-imagery-note">{satelliteError?"Pamja satelitore nuk u ngarkua; është hapur harta e rrugëve.":basemap==="satellite"?"Pamje satelitore · MapTiler.":"Harta reale e rrugëve · OpenStreetMap."} <a href="https://www.google.com/maps?q=42.3789,21.6976&t=k&z=17" target="_blank" rel="noopener noreferrer">Pamje satelitore në Google Maps ↗</a></p>
   <div className="rainca-map-content">
    <p className="rainca-map-instruction">Kliko mbi një pikë ose kartë për ta afruar hartën dhe për të parë kontributet.</p>
    <div className="rainca-map-sites" role="group" aria-label="Vendndodhjet">{details.map(site=><button type="button" key={site.id} aria-pressed={active?.id===site.id} onClick={()=>choose(site.id)}><span className="rainca-map-site-icon" style={{background:visual[site.id].color}}>{site.projects.find(p=>p.imageUrl)?.imageUrl?<img src={site.projects.find(p=>p.imageUrl)!.imageUrl!} alt="" loading="lazy"/>:visual[site.id].icon}</span><span className="rainca-map-site-copy"><strong>{site.name}</strong><small>{site.projects.length+site.records.length} kontribute</small></span><b aria-hidden="true">↗</b></button>)}</div>
