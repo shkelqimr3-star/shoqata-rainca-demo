@@ -47,11 +47,14 @@ export default function RaincaProjectMap({projects,year,category,onOpen}:{projec
  const [focusRequest,setFocusRequest]=useState(0);
  const [mapLoaded,setMapLoaded]=useState(false);
  const [selected,setSelected]=useState("fitness");
+ const [basemap,setBasemap]=useState<"satellite"|"street">("satellite");
+ const [satelliteError,setSatelliteError]=useState(false);
  const [status,setStatus]=useState<"loading"|"ready"|"error">("loading");
  const details=sites.map(site=>({...site,projects:projects.filter(p=>site.projectIds.includes(p.id)),records:(site.records||[]).filter(r=>(year===null||r.year===year)&&(category==="Të gjitha"||r.category===category))})).filter(s=>s.projects.length||s.records.length);
  const village=projects.filter(p=>villageIds.includes(p.id));
  const other=projects.filter(p=>!villageIds.includes(p.id)&&!sites.some(site=>site.projectIds.includes(p.id)));
  const visibleKey=details.map(s=>s.id).join(",");
+ const photoKey=JSON.stringify(details.map(site=>[site.id,site.projects.find(p=>p.imageUrl)?.imageUrl||""]));
  const active=details.find(s=>s.id===selected)||details[0];
  const count=details.reduce((n,site)=>n+site.projects.length+site.records.length,0);
  const activeId=active?.id;
@@ -66,30 +69,45 @@ export default function RaincaProjectMap({projects,year,category,onOpen}:{projec
    if(stopped||!host.current)return;
    map=L.map(host.current,{scrollWheelZoom:false,attributionControl:true,maxZoom:19,minZoom:13}).setView([42.3789,21.6976],16);
    mapRef.current=map;
-   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+   if(basemap==="satellite"){
+    L.tileLayer("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg",{maxNativeZoom:14,maxZoom:19,attribution:'<a href="https://cloudless.eox.at">EOxCloudless</a> by <a href="https://eox.at">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016) · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'}).on("tileerror",()=>{if(!stopped){setSatelliteError(true);setBasemap("street");}}).addTo(map);
+   }else{
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+   }
    for(const site of visible){
     const v=visual[site.id];
-    const icon=L.divIcon({className:"rainca-map-pin rainca-map-pin-v2",html:'<span style="--pin-color:'+v.color+'">'+v.icon+'</span>',iconSize:[40,40],iconAnchor:[20,20]});
+    const marker=document.createElement("div");
+    marker.className="rainca-photo-marker marker-"+site.id;
+    marker.style.setProperty("--pin-color",v.color);
+    const dot=document.createElement("i");dot.className="rainca-photo-dot";marker.appendChild(dot);
+    const card=document.createElement("div");card.className="rainca-photo-label";
+    const source=details.find(d=>d.id===site.id)?.projects.find(p=>p.imageUrl)?.imageUrl;
+    if(source){const img=document.createElement("img");img.src=source;img.alt="";img.loading="lazy";img.onerror=()=>img.remove();card.appendChild(img);}
+    else {const symbol=document.createElement("b");symbol.textContent=v.icon;card.appendChild(symbol);}
+    const label=document.createElement("strong");label.textContent=site.id==="fitness"?"Fitnesi & Çerdhja":site.id==="field"?"Fusha":site.id==="school"?"Shkolla":"Xhamia";card.appendChild(label);
+    marker.appendChild(card);
+    const icon=L.divIcon({className:"rainca-photo-pin",html:marker,iconSize:[18,18],iconAnchor:[9,9]});
     markers.current[site.id]=L.marker([site.lat,site.lng],{icon,title:site.name,alt:site.name,keyboard:true}).addTo(map).bindTooltip(site.name,{direction:"top",offset:[0,-18]}).on("click",()=>choose(site.id));
    }
-   if(visible.length>1)map.fitBounds(visible.map(s=>[s.lat,s.lng] as [number,number]),{padding:[35,35],maxZoom:17});
+   if(visible.length>1)map.fitBounds(visible.map(s=>[s.lat,s.lng] as [number,number]),{padding:[54,75],maxZoom:17});
    else if(visible.length===1)map.setView([visible[0].lat,visible[0].lng],17);
    observer=new ResizeObserver(()=>map?.invalidateSize());observer.observe(host.current);
    setStatus("ready");setMapLoaded(true);
   }).catch(()=>{if(!stopped)setStatus("error");});
   return()=>{stopped=true;observer?.disconnect();map?.remove();mapRef.current=null;markers.current={};};
- },[visibleKey]);
+ },[visibleKey,photoKey,basemap]);
  useEffect(()=>{for(const [id,marker] of Object.entries(markers.current)){marker.getElement()?.classList.toggle("rainca-pin-active",id===activeId);marker.setZIndexOffset(id===activeId?500:0);}},[activeId,mapLoaded]);
  useEffect(()=>{if(!focusRequest||!activeId)return;const site=sites.find(s=>s.id===activeId);const m=mapRef.current;if(site&&m){m.stop();if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)m.setView([site.lat,site.lng],18);else m.flyTo([site.lat,site.lng],Math.max(18,m.getZoom()),{duration:.65});}},[focusRequest]);
  function projectButton(p:ArchiveProject){return <button key={p.id} type="button" className="rainca-map-project" onClick={e=>onOpen(p,e)}>{p.imageUrl&&<img src={p.imageUrl} alt="" loading="lazy"/>}<span><strong>{p.title}</strong><small>{p.year} · {p.status}</small></span><b aria-hidden="true">↗</b></button>;}
  return <div className="rainca-map-box">
   <header className="rainca-map-heading"><span className="eyebrow">RAINCA · HARTA E PROJEKTEVE</span><h3>Kontributet në vendlindje</h3><p>Eksploro projektet sipas vendndodhjes. Filtrat e vitit dhe kategorisë zbatohen edhe në hartë.</p></header>
   <div className="rainca-map-metrics"><div><strong>{details.length}</strong><small>Vendndodhje</small></div><div><strong>{count}</strong><small>Kontribute në pika</small></div><div><strong>{village.length}</strong><small>Në gjithë fshatin</small></div></div>
-  <div className="rainca-map-tools"><button type="button" onClick={overview} disabled={!mapLoaded}>⌖ Të gjitha pikat</button><a href={"https://www.google.com/maps?q="+(active?active.lat+","+active.lng:"42.3789,21.6976")+"&t=k"} target="_blank" rel="noopener noreferrer">Pamje satelitore ↗</a></div>
+  <div className="rainca-map-tools"><div className="rainca-basemap-switch" role="group" aria-label="Pamja e hartës"><button type="button" aria-pressed={basemap==="satellite"} onClick={()=>{setSatelliteError(false);setBasemap("satellite");}}>Satelit</button><button type="button" aria-pressed={basemap==="street"} onClick={()=>setBasemap("street")}>Rrugët</button></div><button type="button" onClick={overview} disabled={!mapLoaded}>⌖ Të gjitha pikat</button></div>
   <div className="rainca-map-frame"><div ref={host} className="rainca-map-canvas" aria-label="Harta interaktive e Raincës"/>{status!=="ready"&&<div className="rainca-map-message" role="status">{status==="loading"?"Duke hapur hartën…":"Harta nuk u ngarkua. Vendndodhjet mund të zgjidhen më poshtë."}</div>}</div>
+  <p className="rainca-map-imagery-note">{satelliteError?"Pamja satelitore nuk u ngarkua; është hapur harta e rrugëve.":basemap==="satellite"?"Pamje satelitore reale Sentinel-2 (2016, rezolucion rreth 10 m). Pikat GPS janë të sakta, por ndërtesat individuale nuk dallohen qartë.":"Harta reale e rrugëve · OpenStreetMap."} <a href="https://www.google.com/maps?q=42.3789,21.6976&t=k&z=17" target="_blank" rel="noopener noreferrer">Satelit me më shumë hollësi ↗</a></p>
   <div className="rainca-map-content">
    <p className="rainca-map-instruction">Kliko mbi një pikë ose kartë për ta afruar hartën dhe për të parë kontributet.</p>
-   <div className="rainca-map-sites" role="group" aria-label="Vendndodhjet">{details.map(site=><button type="button" key={site.id} aria-pressed={active?.id===site.id} onClick={()=>choose(site.id)}><span className="rainca-map-site-icon" style={{background:visual[site.id].color}}>{visual[site.id].icon}</span><span className="rainca-map-site-copy"><strong>{site.name}</strong><small>{site.projects.length+site.records.length} kontribute</small></span><b aria-hidden="true">↗</b></button>)}</div>
+   <div className="rainca-map-sites" role="group" aria-label="Vendndodhjet">{details.map(site=><button type="button" key={site.id} aria-pressed={active?.id===site.id} onClick={()=>choose(site.id)}><span className="rainca-map-site-icon" style={{background:visual[site.id].color}}>{site.projects.find(p=>p.imageUrl)?.imageUrl?<img src={site.projects.find(p=>p.imageUrl)!.imageUrl!} alt="" loading="lazy"/>:visual[site.id].icon}</span><span className="rainca-map-site-copy"><strong>{site.name}</strong><small>{site.projects.length+site.records.length} kontribute</small></span><b aria-hidden="true">↗</b></button>)}</div>
    {active&&<section className="rainca-map-selected" aria-live="polite"><div className="rainca-map-detail-top"><span style={{background:visual[active.id].color}}>{visual[active.id].icon}</span><div><h4>{active.name}</h4><small>{active.address}</small></div><strong>{activeCount}</strong></div><div className="rainca-map-projects">{active.projects.map(projectButton)}{active.records.map(record=><article key={record.title} className="rainca-map-record"><strong>{record.title}</strong><p>{record.detail}</p><Link href="/transparenca">Shiko raportet financiare ↗</Link></article>)}</div><a href={"https://www.google.com/maps?q="+active.lat+","+active.lng} target="_blank" rel="noopener noreferrer">Hap vendndodhjen në Google Maps ↗</a></section>}
    {village.length>0&&<section className="rainca-map-village"><h4>🌿 Projekte në të gjithë Raincën</h4><p>Mirëmbajtja dhe ndriçimi publik shtrihen në gjithë fshatin. Nuk janë kufizuar në një pikë të vetme.</p><div className="rainca-map-projects">{village.map(projectButton)}</div></section>}
    {other.length>0&&<details className="rainca-map-village"><summary style={{cursor:"pointer",fontWeight:800,color:"#244632"}}>Projekte të tjera · {other.length}</summary><p>Projektet pa koordinata të konfirmuara. Kliko për të hapur detajet dhe fotografitë.</p><div className="rainca-map-projects">{other.map(projectButton)}</div></details>}
