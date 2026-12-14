@@ -948,3 +948,43 @@ main,.shell,.site-header,.nav-wrap { min-width:0; max-width:100%; }
 .rainca-map-sites .rainca-map-site-icon{overflow:hidden;width:48px;height:44px;flex-basis:48px}
 .rainca-map-site-icon img{width:100%;height:100%;display:block;object-fit:cover}
 @media(max-width:480px){.rainca-map-canvas{height:440px}.rainca-photo-label{width:65px}.rainca-photo-label img{height:36px}.rainca-photo-label strong{font-size:9px}.rainca-photo-label:has(b){width:53px}.rainca-map-sites .rainca-map-site-icon{width:36px;height:36px;flex-basis:36px}}
+
+/* Documented historical archive */
+.history-module{background:#fff;border:1px solid #dce5dc;border-radius:20px;padding:clamp(14px,3vw,26px);margin:18px 0;color:#214533;min-width:0}
+.history-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.history-heading h2,.history-heading h3{margin:5px 0;line-height:1.15;color:#183d2a}
+.history-heading p{margin:7px 0;color:#607568;font-size:13px}
+.history-heading>strong{font-size:clamp(21px,4vw,32px);line-height:1;display:grid;gap:5px;text-align:right}
+.history-heading>strong small{font-size:11px;font-weight:600;color:#607568}
+.history-heading a,.history-note a,.history-item-detail a{color:#285b3c;font-size:12px;font-weight:800;text-decoration:underline}
+.history-bar-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;align-items:end;padding:10px 0}
+.history-bar-chart button{font:inherit;border:0;background:#f3f6f1;color:#31543e;border-radius:9px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:8px 2px;cursor:pointer;height:150px}
+.history-bar-chart button i{display:block;width:60%;max-width:48px;background:#a6c8ab;border-radius:5px 5px 0 0}
+.history-bar-chart button[aria-pressed=true]{background:#e5eee4;outline:2px solid #387651;outline-offset:-2px}
+.history-bar-chart button[aria-pressed=true] i{background:#286043}
+.history-bar-chart button span{font-size:13px;font-weight:850}
+.history-bar-chart button small{font-size:10px;font-weight:700}
+.history-note{font-size:12px;line-height:1.6;color:#607568;margin:10px 0 0}
+.history-impact-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.history-impact-grid article{display:grid;gap:6px;min-width:0;border:1px solid #e1e9df;border-radius:12px;background:#f5f8f3;padding:13px}
+.history-impact-grid strong{font-size:clamp(20px,3vw,30px);line-height:1.1;overflow-wrap:anywhere;color:#22583b}
+.history-impact-grid span{font-size:13px;font-weight:750}.history-impact-grid small{font-size:11px;color:#607568}
+.history-impact-shell{margin-bottom:20px}
+.history-years{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px}
+.history-years button{font:inherit;font-weight:750;font-size:13px;border:1px solid #dce5dc;border-radius:9px;background:#f3f6f1;color:#31543e;min-height:44px;cursor:pointer}
+.history-years button[aria-pressed=true]{background:#204b35;color:#fff}
+.history-year-header{display:flex;align-items:center;gap:12px;margin:18px 0 10px;padding-bottom:10px;border-bottom:1px solid #dce5dc;flex-wrap:wrap}
+.history-year-header>strong{font-size:36px;color:#22583b;line-height:1}.history-year-header span{font-size:12px;color:#607568}
+.history-items{display:grid;gap:8px}
+.history-items article{border:1px solid #e0e8df;border-radius:12px;padding:12px;min-width:0}
+.history-items article>small,.history-item-toggle small,.history-item-detail small{font-size:11px;color:#607568;line-height:1.4}
+.history-items article h3{font-size:15px;margin:5px 0}.history-items p{font-size:13px;line-height:1.6;margin:6px 0}
+.history-item-toggle{font:inherit;text-align:left;width:100%;display:flex;gap:9px;align-items:center;color:#214533;background:none;border:0;padding:0;cursor:pointer;min-height:44px}
+.history-item-toggle img{width:64px;height:50px;border-radius:7px;object-fit:cover}.history-item-toggle span{flex:1;min-width:0;display:grid;gap:4px}.history-item-toggle strong{font-size:14px}.history-item-toggle b{font-size:20px}
+.history-item-detail{border-top:1px solid #e0e8df;margin-top:8px;padding-top:8px;display:grid;gap:4px}
+.history-balance-list{display:grid;gap:7px}.history-balance-list button{font:inherit;color:#214533;border:1px solid transparent;border-radius:8px;display:grid;grid-template-columns:82px minmax(0,1fr) 82px;gap:8px;align-items:center;background:#f4f7f3;padding:9px 6px;cursor:pointer;text-align:left;min-height:40px}
+.history-balance-list button[aria-pressed=true]{border-color:#397853;background:#e6efe5}.history-balance-list small{font-size:11px}.history-balance-list span{background:#e0e9df;border-radius:4px;overflow:hidden;height:10px}.history-balance-list i{display:block;background:#649b74;height:100%}.history-balance-list button[aria-pressed=true] i{background:#22583b}.history-balance-list b{font-size:12px;text-align:right}
+.history-donation{margin-top:16px;border-top:1px solid #dce5dc;padding-top:12px}.history-donation summary{font-weight:800;font-size:14px;cursor:pointer}.history-donation-bar{height:16px;border-radius:5px;overflow:hidden;display:flex;margin-top:10px}.history-donation-bar i:first-child{background:#286043}.history-donation-bar i:last-child{background:#a6c8ab}.history-donation-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:8px}
+.historical-finance-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.historical-finance-details>div{display:grid;gap:4px;padding:8px;border:1px solid #dce5dc;border-radius:8px}.historical-finance-details small{font-size:11px}.historical-finance-details strong{font-size:13px}
+.history-module button:focus-visible,.history-module a:focus-visible{outline:2px solid #a73f45;outline-offset:2px}
+@media(max-width:600px){.history-impact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.history-bar-chart{gap:3px}.history-bar-chart button small{font-size:9px}.history-heading>strong{text-align:left}.history-years{grid-template-columns:repeat(4,minmax(0,1fr))}.history-balance-list button{grid-template-columns:70px minmax(0,1fr) 76px;gap:5px}.history-balance-list small{font-size:10px}}

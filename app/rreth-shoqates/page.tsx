@@ -1,5 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import HistoricalRainca from "@/components/HistoricalRainca";
+import { getV2Projects } from "@/lib/v2-content";
+import { publicArchiveProjects } from "@/lib/public-project-archive";
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Rreth Shoqatës | Shoqata Rainca",
@@ -21,7 +25,8 @@ const angazhimet = [
   }
 ];
 
-export default function AboutAssociationPage() {
+export default async function AboutAssociationPage() {
+  const projects=publicArchiveProjects(await getV2Projects());
   return (
     <>
       <header className="site-header">
@@ -65,6 +70,7 @@ export default function AboutAssociationPage() {
           </div>
         </section>
 
+        <HistoricalRainca projects={projects}/>
         <section className="section soft about-commitment-section" aria-labelledby="commitment-heading">
           <div className="shell">
             <span className="eyebrow">ANGAZHIMI YNË</span>

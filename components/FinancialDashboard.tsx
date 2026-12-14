@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { HistoricalFinance } from "@/components/HistoricalRainca";
 
 export type PublicFinancialReport = {
   id: string;
@@ -30,6 +31,7 @@ export type SourceSnapshot = {
   readonly sourceAttribution: string;
   readonly figuresStatus: string;
   readonly annualIncomeCHF?: number;
+  readonly membershipIncomeCHF?: number;
   readonly annualExpensesCHF?: number;
   readonly endingBalanceCHF?: number;
   readonly endingDate?: string;
@@ -102,7 +104,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
   const fundValue = fundSnapshot?.amount ?? (reportedClosingBalance ? selectedSource?.endingBalanceCHF : null);
   const primaryAmount = fundValue != null ? fundValue : balance;
   const primaryLabel = fundSnapshot?.label ?? (reportedClosingBalance ? "Gjendja më " + selectedSource?.endingDate : "Diferenca hyrje – dalje");
-  const membershipValue = memberYear?.recordedCHF ?? selectedSource?.annualIncomeCHF ?? null;
+  const membershipValue = memberYear?.recordedCHF ?? selectedSource?.membershipIncomeCHF ?? (selectedYear===2016 ? selectedSource?.annualIncomeCHF : null) ?? null;
 
   return (
     <section className="finance-dashboard" aria-labelledby="finance-dashboard-title">
@@ -155,7 +157,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
         ) : <div className="finance-no-data" role="status"><strong>Ende nuk ka zëra të paraqitshëm.</strong><p>Nuk ka regjistrime të publikuara për këtë zgjedhje ose mungon kursi i këmbimit.</p></div>}
         <p className="finance-v3-note">Anëtarësia paguhet në CHF, ndërsa shumica e shpenzimeve në Raincë kryhen në EUR. Për krahasim, paneli paraqet shumat në CHF.{approximate && <> Konvertimi është i përafërt, sipas kursit mesatar vjetor të <a href="https://data.ecb.europa.eu/data/datasets/EXR/EXR.A.CHF.EUR.SP00.A" target="_blank" rel="noopener noreferrer">BQE-së</a> për {selectedYear} (1 EUR = {eurRates[selectedYear].toFixed(4)} CHF), jo kursi i transaksionit.</>}{missingConversion && " Disa zëra nuk janë përfshirë në total, sepse kursi për vitin nuk është konfirmuar."}</p>
         {selectedYear===2024 && <p className="finance-v3-note">Shpenzimet janë bruto; sponsorizimi i zbritur në dokument është 1’056.40 CHF. Nuk është zbritur nga kategoritë.</p>}
-        {sourceSelected && selectedSource && <details className="finance-v3-source"><summary>Burimi dhe metodologjia</summary><p>{selectedSource.sourceAttribution}. {selectedSource.figuresStatus}.</p></details>}
+        {sourceSelected && selectedSource && <details className="finance-v3-source"><summary>Burimi dhe metodologjia</summary><p>{selectedSource.sourceAttribution}. {selectedSource.figuresStatus}.</p>{selectedSource.notes.map((note,index)=><p key={index}>{note}</p>)}{[2014,2015,2019].includes(selectedYear)&&<div className="historical-finance-details">{selectedSource.highlights.map(item=><div key={item.label}><small>{item.label}</small><strong>{franc(item.amount)} {item.currency}</strong></div>)}</div>}</details>}
       </article>
 
       {!embedded && selectedSource && (
@@ -167,7 +169,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
             </div>
             <span className="finance-report-year">{selectedYear}</span>
           </div>
-          {report && <div className="finance-source-summary">{selectedSource.highlights.map((item, index) => <div key={index}><small>{item.label}</small><strong>{franc(item.amount)} {item.currency}</strong></div>)}</div>}
+          {<div className="finance-source-summary">{selectedSource.highlights.map((item, index) => <div key={index}><small>{item.label}</small><strong>{franc(item.amount)} {item.currency}</strong></div>)}</div>}
           <details className="finance-source-details"><summary>Burimi dhe shënimet e raportit</summary>
             {selectedSource.notes.map((note, index) => <p className="finance-source-small" key={index}>{note}</p>)}
           </details>
@@ -187,8 +189,8 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
           </div>
         ) : (
           <div className="finance-report-available">
-            <p>Nuk ka ende raport financiar vjetor të publikuar për {selectedYear}. Paneli aktivizohet automatikisht kur administratori publikon shifrat dhe dokumentin përkatës.</p>
-            <span className="finance-report-wait">Në pritje të raportit të miratuar</span>
+            <p>{selectedSource ? "Burimi historik është paraqitur më lart; PDF i raportit nuk është bashkëngjitur." : "Nuk ka ende raport financiar vjetor të publikuar për " + selectedYear + "."}</p>
+            <span className="finance-report-wait">{selectedSource ? "Shiko burimin dhe shënimet" : "Në pritje të raportit të miratuar"}</span>
           </div>
         )}
       </section>
@@ -212,6 +214,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
           </div>
         </section>
       )}
+      {!embedded && <HistoricalFinance />}
       {embedded && <div style={{marginTop:16, display:"flex", justifyContent:"flex-end"}}>
         <Link className="finance-report-action" href="/transparenca">Shiko të gjitha hollësitë financiare ↗</Link>
       </div>}

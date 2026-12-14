@@ -155,6 +155,22 @@ export async function ensureV2ContentTables() {
     }
   });
 
+  // Historical records imported once, transactionally; existing admin edits and deletions remain intact.
+  await prisma.$transaction(async (tx) => {
+    const imported = await tx.$queryRaw<Array<{key:string}>>`
+      insert into v2_meta(key, value) values ('historical_activities_2014_2020_v1', '1')
+      on conflict (key) do nothing returning key
+    `;
+    if (!imported.length) return;
+    for (const project of documentedProjects.filter(item => /^archive-(2014|2015|2016|2019|2020)-/.test(item.id))) {
+      await tx.$executeRaw`
+        insert into v2_projects (id,title,summary,category,status,year,image_url,published)
+        values (${project.id},${project.title},${project.summary},${project.category},${project.status},${project.year},${project.photos[0]?.src ?? null},true)
+        on conflict (id) do nothing
+      `;
+    }
+  });
+
   return true;
 }
 

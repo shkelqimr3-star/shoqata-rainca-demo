@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PaymentMethods from "@/components/PaymentMethods";
+import { HistoricalImpact } from "@/components/HistoricalRainca";
 import { publicPaymentBank } from "@/data/payment-source";
 import MembershipInsights, { type MembershipYearSummary } from "@/components/MembershipInsights";
 import ProjectArchive from "@/components/ProjectArchive";
@@ -127,6 +128,7 @@ export default async function Home() {
         </section>
 
         <ProjectArchive projects={projectSummaries} home />
+        <div className="shell history-impact-shell"><HistoricalImpact /></div>
 
         <section id="transparenca" className="section">
           <div className="shell transparency">

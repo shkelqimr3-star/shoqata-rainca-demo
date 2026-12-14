@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { HistoricalMembership } from "@/components/HistoricalRainca";
 import type { PaymentYear } from "@/data/member-records";
 
 export type MembershipYearSummary = {
@@ -125,6 +126,7 @@ export default function MembershipInsights({
             <Link href="/antaret" className="insights-detail-link">Shiko listën e anëtarëve <span aria-hidden="true">↗</span></Link>
           </div>
         </div>
+        <HistoricalMembership />
         <p className="insights-note">* Përqindjet krahasohen me listën aktuale, jo me numrin historik të anëtarëve. Shumat janë regjistrime në listë, përfshirë përditësimet e administratorit, jo arkëtime të konfirmuara në bankë.</p>
       </div>
     </section>
