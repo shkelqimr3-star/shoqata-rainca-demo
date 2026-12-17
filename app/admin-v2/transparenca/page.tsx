@@ -73,6 +73,7 @@ export default async function AdminTransparencyPage({
             <Link href="/admin-v2">Pagesat</Link>
             <Link href="/admin-v2/antaret">Anëtarët</Link>
             <Link href="/admin-v2/permbajtja">Përmbajtja</Link>
+            <Link href="/admin-v2/komuniteti">Komuniteti</Link>
             <Link href="/transparenca">Publikisht</Link>
             <form action={logoutV2}><button type="submit">Dil</button></form>
           </div>
@@ -266,6 +267,7 @@ export default async function AdminTransparencyPage({
                 <label><span>Shuma</span><input name="amount" type="number" min="0" step="0.01" required /></label>
               </div>
               <label><span>Valuta</span><input name="currency" defaultValue="CHF" /></label>
+              <label><span>Gjendja</span><select name="status" defaultValue="COLLECTED"><option value="PLEDGED">Premtuar</option><option value="COLLECTED">Mbledhur</option><option value="TRANSFERRED">Transferuar</option></select></label>
               <label><span>Qëllimi</span><input name="purpose" required placeholder="p.sh. Ndihmë familjare" /></label>
               <label><span>Shënim</span><textarea name="note" rows={3} /></label>
               <label className="admin-check"><input name="published" type="checkbox" /> Publiko në faqe</label>
@@ -277,7 +279,7 @@ export default async function AdminTransparencyPage({
               {donations.map((donation) => (
                 <details key={donation.id} className="admin-content-item">
                   <summary>
-                    <div><strong>{donation.purpose}</strong><span>{formatPublicDate(donation.donationDate)} · {formatMoney(donation.amount, donation.currency)}</span></div>
+                    <div><strong>{donation.purpose}</strong><span>{formatPublicDate(donation.donationDate)} · {formatMoney(donation.amount, donation.currency)} · {donation.status === "PLEDGED" ? "Premtuar" : donation.status === "TRANSFERRED" ? "Transferuar" : "Mbledhur"}</span></div>
                     <b>{donation.published ? "Publik" : "Privat"}</b>
                   </summary>
                   <form action={updateDonationV2} className="admin-content-edit">
@@ -285,6 +287,7 @@ export default async function AdminTransparencyPage({
                     <label><span>Data</span><input name="donationDate" type="date" defaultValue={donation.donationDate} required /></label>
                     <label><span>Shuma</span><input name="amount" type="number" min="0" step="0.01" defaultValue={donation.amount} required /></label>
                     <label><span>Valuta</span><input name="currency" defaultValue={donation.currency} /></label>
+                    <label><span>Gjendja</span><select name="status" defaultValue={donation.status}><option value="PLEDGED">Premtuar</option><option value="COLLECTED">Mbledhur</option><option value="TRANSFERRED">Transferuar</option></select></label>
                     <label><span>Qëllimi</span><input name="purpose" defaultValue={donation.purpose} required /></label>
                     <label className="span-two"><span>Shënim</span><textarea name="note" rows={3} defaultValue={donation.note || ""} /></label>
                     <label className="admin-check span-two"><input name="published" type="checkbox" defaultChecked={donation.published} /> Publiko</label>

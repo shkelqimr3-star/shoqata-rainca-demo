@@ -32,6 +32,19 @@ function toDateTime(value: string) {
   return Number.isNaN(local.getTime()) ? null : local;
 }
 
+function coordinates(formData: FormData) {
+  const latRaw = text(formData,"latitude").replace(",", ".");
+  const lngRaw = text(formData,"longitude").replace(",", ".");
+  const latitude = latRaw ? Number(latRaw) : null;
+  const longitude = lngRaw ? Number(lngRaw) : null;
+  const locationScope = text(formData,"locationScope") || null;
+  const locationLabel = nullable(formData,"locationLabel");
+  if ((latitude === null) !== (longitude === null) || (latitude !== null && (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude! < -180 || longitude! > 180)) || (locationScope && !["POINT","VILLAGE"].includes(locationScope))) {
+    redirect("/admin-v2/permbajtja?error=coordinates");
+  }
+  return {latitude,longitude,locationScope,locationLabel};
+}
+
 function revalidateContent() {
   revalidatePath("/");
   revalidatePath("/eventet");
@@ -49,6 +62,7 @@ export async function createEventV2(formData: FormData) {
   const startsAt = toDateTime(text(formData, "startsAt"));
   const imageUrl = nullable(formData, "imageUrl");
   const published = bool(formData, "published");
+  const point = coordinates(formData);
 
   if (!title || !description || !location || !startsAt) {
     redirect("/admin-v2/permbajtja?error=event");
@@ -129,6 +143,7 @@ export async function createProjectV2(formData: FormData) {
   const budget = budgetRaw ? Number(budgetRaw.replace(",", ".")) : null;
   const imageUrl = nullable(formData, "imageUrl");
   const published = bool(formData, "published");
+  const point = coordinates(formData);
 
   if (!title || !summary || !category || !status || !Number.isInteger(year)) {
     redirect("/admin-v2/permbajtja?error=project");
@@ -136,8 +151,8 @@ export async function createProjectV2(formData: FormData) {
 
   await prisma.$executeRawUnsafe(
     `insert into v2_projects
-      (id, title, summary, category, status, year, budget, image_url, published)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+      (id, title, summary, category, status, year, budget, image_url, published, latitude, longitude, location_label, location_scope)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
     randomUUID(),
     title,
     summary,
@@ -146,7 +161,11 @@ export async function createProjectV2(formData: FormData) {
     year,
     budget,
     imageUrl,
-    published
+    published,
+    point.latitude,
+    point.longitude,
+    point.locationLabel,
+    point.locationScope
   );
 
   revalidateContent();
@@ -166,6 +185,7 @@ export async function updateProjectV2(formData: FormData) {
   const budget = budgetRaw ? Number(budgetRaw.replace(",", ".")) : null;
   const imageUrl = nullable(formData, "imageUrl");
   const published = bool(formData, "published");
+  const point = coordinates(formData);
 
   if (!id || !title || !summary || !category || !status || !Number.isInteger(year)) {
     redirect("/admin-v2/permbajtja?error=project");
@@ -174,7 +194,8 @@ export async function updateProjectV2(formData: FormData) {
   await prisma.$executeRawUnsafe(
     `update v2_projects
      set title=$2, summary=$3, category=$4, status=$5, year=$6,
-         budget=$7, image_url=$8, published=$9, updated_at=now()
+         budget=$7, image_url=$8, published=$9, latitude=$10, longitude=$11,
+         location_label=$12, location_scope=$13, updated_at=now()
      where id=$1`,
     id,
     title,
@@ -184,7 +205,11 @@ export async function updateProjectV2(formData: FormData) {
     year,
     budget,
     imageUrl,
-    published
+    published,
+    point.latitude,
+    point.longitude,
+    point.locationLabel,
+    point.locationScope
   );
 
   revalidateContent();

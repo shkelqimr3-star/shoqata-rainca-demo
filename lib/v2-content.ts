@@ -23,6 +23,10 @@ export type V2Project = {
   year: number;
   budget: string | null;
   imageUrl: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  locationLabel: string | null;
+  locationScope: "POINT" | "VILLAGE" | null;
   published: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -40,21 +44,6 @@ export async function ensureV2ContentTables() {
   `);
 
   await prisma.$executeRawUnsafe(`
-    create table if not exists v2_events (
-      id text primary key,
-      title text not null,
-      description text not null,
-      details text,
-      location text not null,
-      starts_at timestamptz not null,
-      image_url text,
-      published boolean not null default true,
-      created_at timestamptz not null default now(),
-      updated_at timestamptz not null default now()
-    )
-  `);
-
-  await prisma.$executeRawUnsafe(`
     create table if not exists v2_projects (
       id text primary key,
       title text not null,
@@ -63,6 +52,41 @@ export async function ensureV2ContentTables() {
       status text not null,
       year integer not null,
       budget numeric(12,2),
+      image_url text,
+      published boolean not null default true,
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now()
+    )
+  `);
+  await prisma.$executeRawUnsafe(`alter table v2_projects add column if not exists latitude double precision`);
+  await prisma.$executeRawUnsafe(`alter table v2_projects add column if not exists longitude double precision`);
+  await prisma.$executeRawUnsafe(`alter table v2_projects add column if not exists location_label text`);
+  await prisma.$executeRawUnsafe(`alter table v2_projects add column if not exists location_scope text`);
+
+  const documentedLocations: Array<[string, number | null, number | null, string, string]> = [
+    ["project-cardio-2025",42.378194,21.699194,"Fitnesi dhe Çerdhja","POINT"],
+    ["project-sauna-2025",42.378194,21.699194,"Fitnesi dhe Çerdhja","POINT"],
+    ["project-kindergarten-2026",42.378194,21.699194,"Fitnesi dhe Çerdhja","POINT"],
+    ["project-tournament-2026",42.378972,21.699667,"Fusha e futbollit","POINT"],
+    ["archive-2023-ramadan-rainca",42.379694,21.695139,"Xhamia e Raincës","POINT"],
+    ["archive-2015-chapel",42.379694,21.695139,"Xhamia e Raincës","POINT"],
+    ["archive-2015-carpets",42.379694,21.695139,"Xhamia e Raincës","POINT"],
+    ["archive-2014-school-books",42.378778,21.700000,"Shkolla fillore Zenel Hajdini","POINT"],
+    ["archive-2014-school-safety",42.378778,21.700000,"Shkolla fillore Zenel Hajdini","POINT"],
+    ["project-lighting-2025",null,null,"E gjithë Rainca","VILLAGE"],
+    ["project-maintenance-2026",null,null,"E gjithë Rainca","VILLAGE"],
+    ["archive-2014-maintenance",null,null,"E gjithë Rainca","VILLAGE"],
+    ["archive-2014-bins",null,null,"E gjithë Rainca","VILLAGE"],
+    ["archive-2014-bins-care",null,null,"E gjithë Rainca","VILLAGE"]
+  ];
+  await prisma.$executeRawUnsafe(`
+    create table if not exists v2_events (
+      id text primary key,
+      title text not null,
+      description text not null,
+      details text,
+      location text not null,
+      starts_at timestamptz not null,
       image_url text,
       published boolean not null default true,
       created_at timestamptz not null default now(),
@@ -171,6 +195,11 @@ export async function ensureV2ContentTables() {
     }
   });
 
+  // Apply only documented locations after all non-destructive imports have run.
+  for (const [id, latitude, longitude, label, scope] of documentedLocations) {
+    await prisma.$executeRaw`update v2_projects set latitude=coalesce(latitude,${latitude}), longitude=coalesce(longitude,${longitude}), location_label=coalesce(location_label,${label}), location_scope=coalesce(location_scope,${scope}) where id=${id}`;
+  }
+
   return true;
 }
 
@@ -222,6 +251,10 @@ export async function getV2Projects(includeUnpublished = false) {
     year: number;
     budget: string | null;
     imageUrl: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    locationLabel: string | null;
+    locationScope: "POINT" | "VILLAGE" | null;
     published: boolean;
     createdAt: Date;
     updatedAt: Date;
@@ -235,6 +268,10 @@ export async function getV2Projects(includeUnpublished = false) {
       year,
       budget::text as budget,
       image_url as "imageUrl",
+      latitude,
+      longitude,
+      location_label as "locationLabel",
+      location_scope as "locationScope",
       published,
       created_at as "createdAt",
       updated_at as "updatedAt"

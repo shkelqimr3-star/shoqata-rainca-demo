@@ -1,55 +1,19 @@
-import Link from "next/link";
-import ProjectArchive from "@/components/ProjectArchive";
+import type { Metadata } from "next";
+import GalleryExperience, { type GalleryExperienceItem } from "@/components/GalleryExperience";
+import PageHero from "@/components/PageHero";
+import { getV2Gallery } from "@/lib/v2-gallery";
 import { publicArchiveProjects } from "@/lib/public-project-archive";
 import { getV2Projects } from "@/lib/v2-content";
-import { getV2Gallery } from "@/lib/v2-gallery";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Galeria", description: "Fotografi origjinale dhe të verifikuara nga projektet e Shoqatës Rainca." };
 
 export default async function GalleryPage() {
-  const [items, projects] = await Promise.all([getV2Gallery(), getV2Projects()]);
-  const albums=publicArchiveProjects(projects).filter(p=>p.photos.length>0);
-  const years = Array.from(new Set(items.map((item) => item.year))).sort((a,b) => b-a);
-
-  return (
-    <>
-      <header className="site-header">
-        <div className="shell nav-wrap">
-          <Link className="brand" href="/"><img className="brand-symbol" src="/rainca-trees.svg" alt="" width={56} height={40} /><span><strong>Shoqata Rainca</strong><small>Që nga viti 2010</small></span></Link>
-          <nav><Link href="/">Ballina</Link><Link href="/eventet">Eventet</Link><Link href="/projektet">Projektet</Link><Link href="/galeria">Galeria</Link><Link href="/transparenca">Transparenca</Link></nav>
-        </div>
-      </header>
-      <main>
-        <section className="listing-hero"><div className="shell"><span className="eyebrow light">GALERIA</span><h1>Rainca në fotografi.</h1><p>Foto dhe video nga aktivitetet e Shoqatës, të organizuara sipas vitit dhe eventit.</p></div></section>
-
-        {albums.length>0 && <ProjectArchive projects={albums} gallery />}
-        <section className="section">
-          <div className="shell">
-            {items.length === 0 ? <div className="public-empty">Ende nuk ka materiale të tjera të publikuara në galeri.</div> :
-              years.map((year) => {
-                const yearItems = items.filter((item) => item.year === year);
-                return <section key={year} className="gallery-year">
-                  <div className="section-head"><div><span className="eyebrow">GALERIA</span><h2>{year}</h2></div></div>
-                  <div className="gallery-grid">
-                    {yearItems.map((item) => <article key={item.id} className="gallery-card">
-                      {item.mediaType === "image" ? (
-                        <a href={item.mediaUrl} target="_blank" rel="noreferrer" className="gallery-media"><img src={item.mediaUrl} alt={item.title} loading="lazy" /></a>
-                      ) : (
-                        <a href={item.mediaUrl} target="_blank" rel="noreferrer" className="gallery-video"><span>▶</span><strong>Hape videon</strong></a>
-                      )}
-                      <div className="gallery-copy">
-                        <span>{item.eventLabel || "Shoqata Rainca"}</span>
-                        <h3>{item.title}</h3>
-                        {item.caption && <p>{item.caption}</p>}
-                      </div>
-                    </article>)}
-                  </div>
-                </section>;
-              })
-            }
-          </div>
-        </section>
-      </main>
-    </>
-  );
+  const [gallery, projects] = await Promise.all([getV2Gallery(), getV2Projects()]);
+  const projectItems: GalleryExperienceItem[] = publicArchiveProjects(projects).flatMap((project) => project.photos.map((photo, index) => ({ id: `${project.id}-${index}`, title: photo.alt || project.title, caption: project.summary, project: project.title, year: project.year, src: photo.src, dateLabel: project.dateLabel || null })));
+  const uploaded: GalleryExperienceItem[] = gallery.filter((item) => item.mediaType === "image").map((item) => ({ id: item.id, title: item.title, caption: item.caption, project: projects.find(project => project.id === item.projectId)?.title || item.eventLabel || "Shoqata Rainca", year: item.year, src: item.mediaUrl, dateLabel: item.takenDate ? new Intl.DateTimeFormat("sq-AL",{dateStyle:"long",timeZone:"Europe/Zurich"}).format(new Date(`${item.takenDate}T12:00:00Z`)) : null }));
+  const items = [...uploaded, ...projectItems].filter((item, index, all) => all.findIndex((candidate) => candidate.src === item.src) === index);
+  return <main><PageHero eyebrow="ARKIVI VIZUAL" title="Rainca në fotografi." description="Fotografi origjinale nga projektet dhe aktivitetet e dokumentuara. Materialet filtrohen sipas vitit dhe projektit."/>
+    <section className="premium-gallery-section"><div className="premium-shell" data-reveal><GalleryExperience items={items}/></div></section>
+  </main>;
 }

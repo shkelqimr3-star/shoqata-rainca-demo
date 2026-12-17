@@ -5,6 +5,8 @@ export type V2GalleryItem = {
   title: string;
   caption: string | null;
   eventLabel: string | null;
+  projectId: string | null;
+  takenDate: string | null;
   year: number;
   mediaType: string;
   mediaUrl: string;
@@ -32,6 +34,8 @@ export async function ensureV2GalleryTable() {
       updated_at timestamptz not null default now()
     )
   `);
+  await prisma.$executeRawUnsafe(`alter table v2_gallery add column if not exists project_id text`);
+  await prisma.$executeRawUnsafe(`alter table v2_gallery add column if not exists taken_date date`);
 
   return true;
 }
@@ -46,6 +50,8 @@ export async function getV2Gallery(includeUnpublished = false) {
       title,
       caption,
       event_label as "eventLabel",
+      project_id as "projectId",
+      taken_date::text as "takenDate",
       year,
       media_type as "mediaType",
       media_url as "mediaUrl",

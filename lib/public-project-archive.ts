@@ -4,7 +4,7 @@ export type ProjectPhoto = {src:string;alt:string;position?:string};
 export type ArchiveProject = {
  id:string; title:string; summary:string; category:string; status:string; year:number;
  imageUrl:string|null; budget:string|null; dateLabel?:string; funding?:string; source?:string;
- finance?:boolean; photos:ProjectPhoto[];
+ finance?:boolean; photos:ProjectPhoto[]; latitude:number|null; longitude:number|null; locationLabel:string|null; locationScope:"POINT"|"VILLAGE"|null;
 };
 export function publicArchiveProjects(projects: V2Project[]): ArchiveProject[] {
   return projects.map(project => {
@@ -16,6 +16,7 @@ export function publicArchiveProjects(projects: V2Project[]): ArchiveProject[] {
     if (project.imageUrl && !isLegacyScreenshot) photos.push({src:project.imageUrl,alt:project.title,position:info?.photos.find(p => p.src === project.imageUrl)?.position});
     for (const photo of info?.photos || []) if (!photos.some(p => p.src === photo.src)) photos.push(photo);
     return {id:project.id,title:project.title,summary:project.summary,category:project.category,status:project.status,year:project.year,
-      imageUrl:photos[0]?.src ?? null,budget:project.budget,photos,dateLabel:info?.dateLabel,funding:info?.funding,source:info?.source,finance:info?.finance};
+      imageUrl:photos[0]?.src ?? null,budget:project.budget,photos,dateLabel:info?.dateLabel,funding:info?.funding,source:info?.source,finance:info?.finance,
+      latitude:project.latitude,longitude:project.longitude,locationLabel:project.locationLabel,locationScope:project.locationScope};
   }).sort((a,b) => b.year-a.year || Number(b.photos.length>0)-Number(a.photos.length>0) || a.title.localeCompare(b.title,"sq"));
 }

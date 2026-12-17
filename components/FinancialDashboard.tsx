@@ -143,7 +143,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
           </div>
         </div>
         {subtotal > 0 && activeCategory ? (
-          <div className="finance-v3-chart" aria-live="polite">
+          <div className="finance-v3-chart" key={`${selectedYear}-${direction}`} aria-live="polite">
             <div className="finance-v3-total"><small>{missingConversion || partialHistorical2022 ? "Totali i pjesshëm" : "Totali i zërave"}</small><strong>{approximate ? "≈ " : ""}{chf(subtotal)}</strong></div>
             <div className="finance-v3-stack" role="group" aria-label="Zgjidh kategorinë nga grafiku">
               {grouped.map((item,index)=><button type="button" key={item.name} aria-pressed={activeCategory.name === item.name} aria-label={item.name + ": " + chf(item.value)} title={item.name + ": " + chf(item.value)} onClick={()=>setCategory(item.name)} style={{flexGrow:item.value/subtotal,background:palette[index%palette.length]}}/>)}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import DirectUploadField from "@/components/admin/DirectUploadField";
 import { getV2Gallery } from "@/lib/v2-gallery";
+import { getV2Projects } from "@/lib/v2-content";
 import { isV2Admin } from "@/lib/v2-auth";
 import { logoutV2 } from "../actions";
 import { createGalleryItem, deleteGalleryItem, updateGalleryItem } from "./actions";
@@ -15,7 +16,7 @@ export default async function AdminGalleryPage({
 }) {
   if (!(await isV2Admin())) redirect("/admin-v2");
   const params = await searchParams;
-  const items = await getV2Gallery(true);
+  const [items, projects] = await Promise.all([getV2Gallery(true), getV2Projects(true)]);
 
   return (
     <main className="admin-v2">
@@ -26,6 +27,7 @@ export default async function AdminGalleryPage({
             <Link href="/admin-v2">Pagesat</Link>
             <Link href="/admin-v2/permbajtja">Përmbajtja</Link>
             <Link href="/admin-v2/transparenca">Transparenca</Link>
+            <Link href="/admin-v2/komuniteti">Komuniteti</Link>
             <Link href="/galeria">Publikisht</Link>
             <form action={logoutV2}><button type="submit">Dil</button></form>
           </div>
@@ -48,6 +50,8 @@ export default async function AdminGalleryPage({
                 <label><span>Lloji</span><select name="mediaType" defaultValue="image"><option value="image">Foto</option><option value="video">Video / link</option></select></label>
               </div>
               <label><span>Eventi / grupi</span><input name="eventLabel" placeholder="p.sh. Festa 2026" /></label>
+              <label><span>Projekti i lidhur</span><select name="projectId" defaultValue=""><option value="">Pa projekt të lidhur</option>{projects.map(project=><option key={project.id} value={project.id}>{project.year} · {project.title}</option>)}</select></label>
+              <label><span>Data e fotografisë</span><input name="takenDate" type="date" /></label>
               <label><span>Përshkrimi</span><textarea name="caption" rows={3} /></label>
               <DirectUploadField name="mediaUrl" label="Foto / media URL" accept="image/jpeg,image/png,image/webp,image/gif" placeholder="Ngarko foto ose vendos URL të videos" />
               <label><span>Renditja</span><input name="sortOrder" type="number" defaultValue="0" /></label>
@@ -69,6 +73,8 @@ export default async function AdminGalleryPage({
                     <label><span>Viti</span><input name="year" type="number" defaultValue={item.year} required /></label>
                     <label><span>Lloji</span><select name="mediaType" defaultValue={item.mediaType}><option value="image">Foto</option><option value="video">Video / link</option></select></label>
                     <label><span>Eventi / grupi</span><input name="eventLabel" defaultValue={item.eventLabel || ""} /></label>
+                    <label><span>Projekti i lidhur</span><select name="projectId" defaultValue={item.projectId||""}><option value="">Pa projekt të lidhur</option>{projects.map(project=><option key={project.id} value={project.id}>{project.year} · {project.title}</option>)}</select></label>
+                    <label><span>Data e fotografisë</span><input name="takenDate" type="date" defaultValue={item.takenDate||""} /></label>
                     <label className="span-two"><span>Përshkrimi</span><textarea name="caption" rows={3} defaultValue={item.caption || ""} /></label>
                     <DirectUploadField className="span-two" name="mediaUrl" label="Foto / media URL" accept="image/jpeg,image/png,image/webp,image/gif" defaultValue={item.mediaUrl} />
                     <label><span>Renditja</span><input name="sortOrder" type="number" defaultValue={item.sortOrder} /></label>

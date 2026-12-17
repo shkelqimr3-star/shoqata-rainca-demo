@@ -21,6 +21,8 @@ export default async function AdminMembersPage({ searchParams }: { searchParams:
           <div><span className="eyebrow">ADMIN · SHOQATA RAINCA</span><h1>Anëtarët</h1></div>
           <div className="admin-v2-actions">
             <Link href="/admin-v2">Pagesat</Link>
+            <Link href="/admin-v2/permbajtja">Përmbajtja</Link>
+            <Link href="/admin-v2/komuniteti">Komuniteti</Link>
             <Link href="/antaret">Lista publike</Link>
             <form action={logoutV2}><button type="submit">Dil</button></form>
           </div>

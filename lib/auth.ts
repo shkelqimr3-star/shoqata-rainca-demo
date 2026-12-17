@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 const cookieName = "rainca_admin";
 
 function adminSecret() {
-  return process.env.ADMIN_PASSWORD || "rainca-demo-admin";
+  return (process.env.ADMIN_PASSWORD || "").trim();
 }
 
 function token() {
@@ -12,6 +12,7 @@ function token() {
 }
 
 export async function isAdmin() {
+  if (!adminSecret()) return false;
   const store = await cookies();
   return store.get(cookieName)?.value === token();
 }
@@ -33,5 +34,6 @@ export async function clearAdminSession() {
 }
 
 export function checkPassword(password: string) {
-  return password === adminSecret();
+  const secret = adminSecret();
+  return Boolean(secret) && password === secret;
 }

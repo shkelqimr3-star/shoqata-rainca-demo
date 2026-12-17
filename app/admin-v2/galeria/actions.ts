@@ -46,12 +46,14 @@ export async function createGalleryItem(formData: FormData) {
 
   await prisma.$executeRawUnsafe(
     `insert into v2_gallery
-      (id, title, caption, event_label, year, media_type, media_url, published, sort_order)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+      (id, title, caption, event_label, project_id, taken_date, year, media_type, media_url, published, sort_order)
+     values ($1,$2,$3,$4,$5,$6::date,$7,$8,$9,$10,$11)`,
     randomUUID(),
     title,
     nullable(formData, "caption"),
     nullable(formData, "eventLabel"),
+    nullable(formData, "projectId"),
+    nullable(formData, "takenDate"),
     year,
     mediaType,
     mediaUrl,
@@ -78,13 +80,15 @@ export async function updateGalleryItem(formData: FormData) {
 
   await prisma.$executeRawUnsafe(
     `update v2_gallery
-     set title=$2, caption=$3, event_label=$4, year=$5, media_type=$6,
-         media_url=$7, published=$8, sort_order=$9, updated_at=now()
+     set title=$2, caption=$3, event_label=$4, project_id=$5, taken_date=$6::date, year=$7, media_type=$8,
+         media_url=$9, published=$10, sort_order=$11, updated_at=now()
      where id=$1`,
     id,
     title,
     nullable(formData, "caption"),
     nullable(formData, "eventLabel"),
+    nullable(formData, "projectId"),
+    nullable(formData, "takenDate"),
     year,
     mediaType,
     mediaUrl,

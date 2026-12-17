@@ -269,21 +269,23 @@ export async function createDonationV2(formData: FormData) {
   const amount = nullableNumber(formData, "amount");
   const purpose = text(formData, "purpose");
   const currency = text(formData, "currency") || "CHF";
+  const status = text(formData, "status") || "COLLECTED";
 
-  if (!donationDate || amount === null || amount < 0 || !purpose) {
+  if (!donationDate || amount === null || amount < 0 || !purpose || !["PLEDGED","COLLECTED","TRANSFERRED"].includes(status)) {
     redirect("/admin-v2/transparenca?error=donation");
   }
 
   await prisma.$executeRawUnsafe(
     `insert into v2_donations
-      (id, donation_date, amount, currency, purpose, note, published)
-     values ($1,$2::date,$3,$4,$5,$6,$7)`,
+      (id, donation_date, amount, currency, purpose, note, status, published)
+     values ($1,$2::date,$3,$4,$5,$6,$7,$8)`,
     randomUUID(),
     donationDate,
     amount,
     currency,
     purpose,
     nullable(formData, "note"),
+    status,
     bool(formData, "published")
   );
 
@@ -298,15 +300,16 @@ export async function updateDonationV2(formData: FormData) {
   const amount = nullableNumber(formData, "amount");
   const purpose = text(formData, "purpose");
   const currency = text(formData, "currency") || "CHF";
+  const status = text(formData, "status") || "COLLECTED";
 
-  if (!id || !donationDate || amount === null || amount < 0 || !purpose) {
+  if (!id || !donationDate || amount === null || amount < 0 || !purpose || !["PLEDGED","COLLECTED","TRANSFERRED"].includes(status)) {
     redirect("/admin-v2/transparenca?error=donation");
   }
 
   await prisma.$executeRawUnsafe(
     `update v2_donations
      set donation_date=$2::date, amount=$3, currency=$4, purpose=$5,
-         note=$6, published=$7
+         note=$6, status=$7, published=$8
      where id=$1`,
     id,
     donationDate,
@@ -314,6 +317,7 @@ export async function updateDonationV2(formData: FormData) {
     currency,
     purpose,
     nullable(formData, "note"),
+    status,
     bool(formData, "published")
   );
 

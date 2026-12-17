@@ -63,6 +63,7 @@ export type V2Donation = {
   currency: string;
   purpose: string;
   note: string | null;
+  status: "PLEDGED" | "COLLECTED" | "TRANSFERRED";
   published: boolean;
   createdAt: Date;
 };
@@ -88,7 +89,6 @@ export async function ensureV2TransparencyTables() {
       updated_at timestamptz not null default now()
     )
   `);
-
   await prisma.$executeRawUnsafe(`
     create table if not exists v2_financial_reports (
       id text primary key,
@@ -130,6 +130,7 @@ export async function ensureV2TransparencyTables() {
       created_at timestamptz not null default now()
     )
   `);
+  await prisma.$executeRawUnsafe(`alter table v2_donations add column if not exists status text not null default 'COLLECTED'`);
 
 
   await prisma.$executeRawUnsafe(`
@@ -297,6 +298,7 @@ export async function getV2Donations(includeUnpublished = false) {
       currency,
       purpose,
       note,
+      status,
       published,
       created_at as "createdAt"
     from v2_donations

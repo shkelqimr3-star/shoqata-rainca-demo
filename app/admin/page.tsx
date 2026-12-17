@@ -63,19 +63,19 @@ export default async function AdminPage({
         <div className="mx-auto max-w-md rounded-lg border border-ink/10 bg-white p-6 shadow-soft">
           <div className="mb-6">
             <p className="text-sm font-black uppercase tracking-wide text-pine">Shoqata Rainca</p>
-            <h1 className="mt-2 text-3xl font-black text-ink">Admin login</h1>
+            <h1 className="mt-2 text-3xl font-black text-ink">Hyrja në administrim</h1>
             <p className="mt-3 text-sm font-semibold leading-6 text-ink/62">
-              Hyrja përdor `ADMIN_PASSWORD` nga Vercel/environment. Për test lokal pa variabël, fjalëkalimi është rainca-demo-admin.
+              Hyrja përdor fjalëkalimin privat të konfiguruar në Vercel. Pa këtë konfigurim, hyrja mbetet e çaktivizuar.
             </p>
           </div>
           {params.error === "1" && <p className="mb-4 rounded-md bg-ember/10 px-4 py-3 text-sm font-bold text-ember">Fjalëkalimi nuk është i saktë.</p>}
           <form action="/api/admin/login" method="post" className="space-y-4">
             <label className="block">
-              <span className="admin-label">Password</span>
+              <span className="admin-label">Fjalëkalimi</span>
               <input className="admin-input mt-1" name="password" type="password" required />
             </label>
             <button className="w-full rounded-md bg-pine px-5 py-3 font-black text-white" type="submit">
-              Login
+              Hyr
             </button>
           </form>
         </div>
@@ -90,22 +90,22 @@ export default async function AdminPage({
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="text-sm font-black uppercase tracking-wide text-pine">Demo administrimi</p>
+            <p className="text-sm font-black uppercase tracking-wide text-pine">Paneli klasik i administrimit</p>
             <h1 className="text-4xl font-black text-ink">Shoqata Rainca</h1>
             <p className="mt-2 max-w-3xl font-semibold leading-7 text-ink/65">
               Të dhënat zyrtare që shfaqen publikisht mbeten të editueshme këtu. Anëtarët publikohen vetëm kur kanë status të miratuar dhe leje publike.
             </p>
           </div>
           <form action="/api/admin/logout" method="post">
-            <button className="rounded-md bg-ink px-4 py-2 font-black text-white" type="submit">Logout</button>
+            <button className="rounded-md bg-ink px-4 py-2 font-black text-white" type="submit">Dil</button>
           </form>
         </div>
 
         {!data ? (
           <div className="admin-card">
-            <h2 className="text-2xl font-black">Database not configured</h2>
+            <h2 className="text-2xl font-black">Databaza nuk është konfiguruar</h2>
             <p className="mt-3 max-w-3xl leading-7 text-ink/70">
-              Set `DATABASE_URL` to a PostgreSQL database and run the Prisma migration before editing content. The public website still renders demo fallback data until the database is available.
+              Lidh DATABASE_URL me databazën PostgreSQL para se të ndryshosh përmbajtjen. Pa databazë, formularët e këtij paneli nuk duhet të përdoren.
             </p>
           </div>
         ) : (

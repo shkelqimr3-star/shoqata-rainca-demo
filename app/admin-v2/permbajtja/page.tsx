@@ -1,5 +1,6 @@
 import Link from "next/link";
 import DirectUploadField from "@/components/admin/DirectUploadField";
+import AdminMapPicker from "@/components/admin/AdminMapPicker";
 import { redirect } from "next/navigation";
 import {
   createEventV2,
@@ -59,6 +60,7 @@ export default async function AdminContentPage({
           <div className="admin-v2-actions">
             <Link href="/admin-v2">Pagesat</Link>
             <Link href="/admin-v2/antaret">Anëtarët</Link>
+            <Link href="/admin-v2/komuniteti">Komuniteti</Link>
             <Link href="/">Ballina</Link>
             <form action={logoutV2}><button type="submit">Dil</button></form>
           </div>
@@ -136,6 +138,7 @@ export default async function AdminContentPage({
                 <label><span>Buxheti (opsional)</span><input name="budget" type="number" min="0" step="0.01" /></label>
               </div>
               <label><span>Foto / URL</span><input name="imageUrl" placeholder="https://..." /></label>
+              <AdminMapPicker />
               <label className="admin-check"><input name="published" type="checkbox" defaultChecked /> Publiko</label>
               <button type="submit">Shto projektin</button>
             </form>
@@ -156,6 +159,7 @@ export default async function AdminContentPage({
                     <label><span>Viti</span><input name="year" type="number" defaultValue={project.year} required /></label>
                     <label><span>Buxheti</span><input name="budget" type="number" min="0" step="0.01" defaultValue={project.budget || ""} /></label>
                     <DirectUploadField className="span-two" name="imageUrl" label="Foto / URL" accept="image/jpeg,image/png,image/webp,image/gif" defaultValue={project.imageUrl || ""} />
+                    <div className="span-two"><AdminMapPicker latitude={project.latitude} longitude={project.longitude} scope={project.locationScope} label={project.locationLabel}/></div>
                     <label className="admin-check span-two"><input name="published" type="checkbox" defaultChecked={project.published} /> Publiko</label>
                     <button type="submit">Ruaj projektin</button>
                   </form>
