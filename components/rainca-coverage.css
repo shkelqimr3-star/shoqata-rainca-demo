@@ -1,0 +1,25 @@
+/* Geographic project coverage controls. Every colour also has a textual label. */
+.rainca-coverage-controls{padding:14px 22px 18px;border-top:1px solid #e1e9e1;background:#f9fbf8;display:grid;gap:8px;}
+.rainca-coverage-controls>strong{font-size:.92rem;color:#244632;}
+.rainca-coverage-controls>div{display:flex;flex-wrap:wrap;gap:8px;}
+.rainca-coverage-controls button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 12px;border:1px solid #d5ded5;border-radius:10px;background:white;color:#244632;font-size:13px;font-weight:650;cursor:pointer;line-height:1.35;transition:background .15s,border-color .15s;}
+.rainca-coverage-controls button[aria-pressed=true]{background:#244632;color:#fff;border-color:#244632;}
+.rainca-coverage-controls button:focus-visible,.rainca-coverage-road-list button:focus-visible{outline:2px solid #287455;outline-offset:3px;}
+.rainca-coverage-controls i,.rainca-coverage-detail-title i{display:block;width:15px;height:7px;flex-shrink:0;border-radius:4px;box-shadow:0 0 0 1px #23382b35;}
+.rainca-coverage-controls>small,.rainca-coverage-detail-title small,.rainca-coverage-note{font-size:.79rem;line-height:1.55;color:#526357;}
+.rainca-coverage-detail{border:1px solid #dce5dc;border-radius:14px;padding:18px;background:#f6faf7;margin:16px 0;display:grid;gap:11px;}
+.rainca-coverage-detail-title{display:flex;gap:10px;align-items:center;}
+.rainca-coverage-detail-title i{width:24px;height:11px;}
+.rainca-coverage-detail-title h4,.rainca-coverage-detail h5{margin:0;color:#244632;}
+.rainca-coverage-detail-title h4{font-size:1.08rem;}
+.rainca-coverage-detail>p{margin:0;line-height:1.55;}
+.rainca-coverage-road-list{display:grid;gap:4px;margin:0;padding:0;list-style:none;}
+.rainca-coverage-road-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 10px;background:white;border:1px solid #e4e9e3;border-radius:8px;font-size:.85rem;min-height:42px;}
+.rainca-coverage-road-list button{border:0;background:transparent;color:#246246;font-weight:700;font-size:.78rem;text-align:right;cursor:pointer;padding:7px;min-height:36px;}
+.rainca-coverage-road-list button[aria-pressed=true]{text-decoration:underline;}
+.rainca-coverage-road-list small{color:#667367;text-align:right;font-size:.72rem;}
+.rainca-coverage-selected{background:white;border-radius:8px;border-left:3px solid #287455;padding:8px 10px;}
+.rainca-coverage-note a{font-weight:700;color:#246246;}
+@media(max-width:600px){.rainca-coverage-controls{padding:12px;}.rainca-coverage-controls>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}.rainca-coverage-controls button{justify-content:flex-start;padding:8px;font-size:12px;text-align:left;}.rainca-coverage-detail{padding:12px;}.rainca-coverage-road-list li{align-items:flex-start;}.rainca-coverage-road-list button{flex-shrink:0;max-width:45%;}}
+@media(max-width:355px){.rainca-coverage-controls>div{grid-template-columns:1fr;}}
+@media(prefers-reduced-motion:reduce){.rainca-coverage-controls button{transition:none;}}
