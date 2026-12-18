@@ -1,7 +1,8 @@
 // Locations confirmed by the association's contributor, 18.12.2026.
-// The centreline is digitised approximately from the contributor's marked satellite
-// screenshot, calibrated using the two supplied WGS84 endpoints. These are not a survey
-// or a record of the exact extent of completed works.
+// Road lines are approximate traces of the supplied screenshot, not surveyed coverage.
+// River geometry follows © OpenStreetMap contributors, way 88954241 (version 10),
+// digitised from its rendered geometry and clipped to the two contributor-provided endpoints.
+// https://www.openstreetmap.org/way/88954241 — https://www.openstreetmap.org/copyright
 export type CoverageCoordinate = [number, number];
 export type CoveragePath = {name:string; coordinates:CoverageCoordinate[]};
 export const cemeteryLocation = {lat:42.3724722222,lng:21.7032222222};
@@ -12,7 +13,7 @@ export const roadPaths:CoveragePath[] = [
   {name:"Rruga Kodra", coordinates:[[42.379252,21.688278],[42.379617,21.688434],[42.379953,21.688842],[42.380161,21.689325],[42.380161,21.689635]]},
   {name:"Rruga e Rekës", coordinates:[[42.375253,21.699721],[42.375051,21.700148],[42.37497,21.700681],[42.375057,21.701367],[42.375312,21.702102]]}
 ];
-export const riverPaths:CoveragePath[] = [{name:"Vada e Raincës · segmenti me gurë",coordinates:[[42.379417,21.686944],[42.379123,21.68794],[42.378908,21.688772],[42.378735,21.689771],[42.378421,21.690529],[42.377859,21.691297],[42.377786,21.691855],[42.377831,21.692993],[42.377645,21.693882],[42.377543,21.694589],[42.377648,21.695367],[42.377864,21.696082],[42.377998,21.696711],[42.377912,21.697468],[42.377705,21.69781],[42.377159,21.698421],[42.376744,21.698795],[42.376227,21.699052],[42.375883,21.699546],[42.375513,21.700026],[42.375196,21.700638],[42.375135,21.7011],[42.375267,21.70179],[42.375472,21.702333]]}];
+export const riverPaths:CoveragePath[] = [{name:"Vada e Raincës · segmenti me gurë",coordinates:[[42.3794443,21.6869308],[42.3794545,21.6869688],[42.3790424,21.6883206],[42.3787412,21.6897368],[42.378662,21.6899943],[42.3782815,21.6910243],[42.3780596,21.6915178],[42.3773463,21.6926765],[42.3773146,21.6928482],[42.3773146,21.6929984],[42.3774414,21.6938782],[42.3774731,21.6947579],[42.3774573,21.6951227],[42.3773939,21.6955948],[42.377172,21.6966462],[42.377172,21.6971183],[42.3772354,21.697526],[42.3773305,21.6979122],[42.3777901,21.6991353],[42.3778219,21.6994572],[42.377806,21.6996503],[42.3776475,21.7002082],[42.3774731,21.7006588],[42.3772829,21.7009163],[42.3754924,21.7023786]]}];
 export const untracedRoads = roadNames.filter(name=>!roadPaths.some(path=>path.name===name));
 export type CoverageDefinition = {id:string;title:string;color:string;description:string;projectIds:string[];paths:CoveragePath[];roadNames?:string[];record?:{title:string;year:number;category:string;detail:string}};
 export const coverageDefinitions:CoverageDefinition[] = [
