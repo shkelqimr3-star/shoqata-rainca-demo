@@ -11,7 +11,7 @@ export default function GalleryExperience({ items }: { items: GalleryExperienceI
   const dialog = useRef<HTMLDialogElement>(null);
   const touch = useRef(0);
   const years = useMemo(() => Array.from(new Set(items.map((item) => item.year))).sort((a,b) => b-a), [items]);
-  const projects = useMemo(() => ["Të gjitha", ...Array.from(new Set(items.map((item) => item.project))).sort((a,b) => a.localeCompare(b,"sq"))], [items]);
+  const projects = useMemo(() => ["Të gjitha", ...Array.from(new Set(items.map((item) => item.project))).sort()], [items]);
   const filtered = items.filter((item) => (year === null || item.year === year) && (project === "Të gjitha" || item.project === project));
   const current = active === null ? null : filtered[active];
   function open(index: number) { setActive(index); window.setTimeout(() => dialog.current?.showModal(), 0); }

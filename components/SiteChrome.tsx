@@ -39,26 +39,21 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     if (admin) return;
-    const reveal = () => {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const elements = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
-      if (reduced || !("IntersectionObserver" in window)) {
-        elements.forEach((element) => element.classList.add("is-visible"));
-        return () => undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const root = document.getElementById("permbajtja");
+    if (!root) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
       }
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { rootMargin: "0px 0px -8%", threshold: 0.08 });
-      elements.forEach((element) => observer.observe(element));
-      return () => observer.disconnect();
-    };
-    const clean = window.setTimeout(reveal, 30);
-    return () => window.clearTimeout(clean);
+    }, { threshold: 0.03 });
+    const observe = () => root.querySelectorAll("[data-reveal]:not(.is-visible)").forEach((element) => observer.observe(element));
+    const mutations = new MutationObserver(observe);
+    mutations.observe(root, { childList: true, subtree: true });
+    observe();
+    return () => { observer.disconnect(); mutations.disconnect(); };
   }, [pathname, admin]);
 
   useEffect(() => {
@@ -115,7 +110,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
           <div><small>Përfshihu</small><Link href="/#anetaresia">Anëtarësia · 100 CHF</Link><Link href="/donacionet">Donacionet</Link><Link href="/propozo-projekt">Propozo projekt</Link><Link href="/eventet">Eventet</Link></div>
           <div><small>Kontakt</small><a href="mailto:info@shoqata-rainca.ch">info@shoqata-rainca.ch</a><a href="https://www.facebook.com/shoqatarainca" target="_blank" rel="noopener noreferrer">Facebook ↗</a><span>Zürich, Zvicër</span></div>
         </div>
-        <div className="premium-footer-bottom"><span>© {new Date().getFullYear()} Shoqata Rainca</span><span>Të dhëna të dokumentuara · Privatësi e respektuar</span><Link href="/admin-v2">Admin</Link></div>
+        <div className="premium-footer-bottom"><span>© Shoqata Rainca</span><Link href="/admin-v2">Admin</Link></div>
       </footer>
       <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>

@@ -23,7 +23,7 @@ export default async function EventsPage() {
           <div className="premium-event-content"><span>{formatEventTime(event.startsAt)} · {event.location}</span><h3>{event.title}</h3><p>{event.description}</p>{event.details && <div className="premium-event-details">{event.details}</div>}<div className="event-card-actions"><a href={`/api/events/${event.id}/calendar`}>+ Shto në kalendar</a><ShareButtons title={event.title} url="/eventet"/></div></div>
           <EventCountdown target={event.startsAt.toISOString()}/>
         </article>)}</div> : <div className="premium-empty-state"><span>◇</span><h3>Nuk ka evente të ardhshme.</h3><p>Sapo të publikohet një datë e verifikuar, ajo do të shfaqet këtu.</p></div>}
-        {past.length > 0 && <div className="premium-past-events"><div className="premium-list-heading"><div><span className="premium-eyebrow">ARKIVA</span><h2>Eventet e kaluara</h2></div></div><div>{past.map((event) => <article key={event.id}><span>{formatEventDate(event.startsAt)}</span><h3>{event.title}</h3><p>{event.location}</p></article>)}</div></div>}
+        {past.length > 0 && <div className="premium-past-events"><div className="premium-list-heading"><div><span className="premium-eyebrow">ARKIVA</span><h2>Eventet e kaluara</h2></div></div><div>{past.map((event) => <article key={event.id} id={`event-${event.id}`}><span>{formatEventDate(event.startsAt)}</span><h3>{event.title}</h3><p>{event.description}</p><small>{event.location}</small></article>)}</div></div>}
       </div>
     </section>
   </main>;

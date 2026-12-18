@@ -10,10 +10,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const { id } = await params;
   const event = (await getV2Events()).find((item) => item.id === id);
   if (!event) return new NextResponse("Eventi nuk u gjet", { status: 404 });
-  const end = new Date(event.startsAt.getTime() + 3 * 60 * 60 * 1000);
   const body = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Shoqata Rainca//Eventet//SQ", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
-    `UID:${escapeIcs(event.id)}@shoqata-rainca.ch`, `DTSTAMP:${utc(new Date())}`, `DTSTART:${utc(event.startsAt)}`, `DTEND:${utc(end)}`,
+    `UID:${escapeIcs(event.id)}@shoqata-rainca.ch`, `DTSTAMP:${utc(new Date())}`, `DTSTART:${utc(event.startsAt)}`,
     `SUMMARY:${escapeIcs(event.title)}`, `DESCRIPTION:${escapeIcs(`${event.description}${event.details ? `\n${event.details}` : ""}`)}`, `LOCATION:${escapeIcs(event.location)}`,
     "END:VEVENT", "END:VCALENDAR"
   ].join("\r\n");

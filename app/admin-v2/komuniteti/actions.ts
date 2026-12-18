@@ -42,7 +42,7 @@ export async function createInitiative(formData: FormData) {
   const currency = text(formData, "currency").toUpperCase();
   if (!title || !summary || !Number.isFinite(goal) || goal < 0 || !Number.isFinite(raised) || raised < 0 || !["CHF", "EUR", "RSD"].includes(currency)) redirect("/admin-v2/komuniteti?error=initiative");
   await prisma.$executeRaw`insert into v2_initiatives (id,title,summary,goal_amount,raised_amount,currency,status,deadline,image_url,published)
-    values (${randomUUID()},${title},${summary},${goal},${raised},${currency},${text(formData,"status") || "Planifikuar"},${nullable(formData,"deadline")},${nullable(formData,"imageUrl")},${checked(formData,"published")})`;
+    values (${randomUUID()},${title},${summary},${goal},${raised},${currency},${text(formData,"status") || "Planifikuar"},${nullable(formData,"deadline")}::date,${nullable(formData,"imageUrl")},${checked(formData,"published")})`;
   refresh();
   redirect("/admin-v2/komuniteti?initiativeCreated=1");
 }
@@ -56,7 +56,7 @@ export async function updateInitiative(formData: FormData) {
   const raised = Number((text(formData, "raisedAmount") || "0").replace(",", "."));
   const currency = text(formData, "currency").toUpperCase();
   if (!id || !title || !summary || !Number.isFinite(goal) || goal < 0 || !Number.isFinite(raised) || raised < 0 || !["CHF", "EUR", "RSD"].includes(currency)) redirect("/admin-v2/komuniteti?error=initiative");
-  await prisma.$executeRaw`update v2_initiatives set title=${title},summary=${summary},goal_amount=${goal},raised_amount=${raised},currency=${currency},status=${text(formData,"status") || "Planifikuar"},deadline=${nullable(formData,"deadline")},image_url=${nullable(formData,"imageUrl")},published=${checked(formData,"published")},updated_at=now() where id=${id}`;
+  await prisma.$executeRaw`update v2_initiatives set title=${title},summary=${summary},goal_amount=${goal},raised_amount=${raised},currency=${currency},status=${text(formData,"status") || "Planifikuar"},deadline=${nullable(formData,"deadline")}::date,image_url=${nullable(formData,"imageUrl")},published=${checked(formData,"published")},updated_at=now() where id=${id}`;
   refresh();
   redirect("/admin-v2/komuniteti?initiativeSaved=1");
 }

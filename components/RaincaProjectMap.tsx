@@ -42,7 +42,7 @@ function loadLeaflet(){
  return leafletPromise;
 }
 
-export default function RaincaProjectMap({projects,year,category,onOpen}:{projects:ArchiveProject[];year:number|null;category:string;onOpen:(p:ArchiveProject,e:React.MouseEvent<HTMLButtonElement>)=>void}){
+export default function RaincaProjectMap({projects,year,category,includeFinancialRecords,onOpen}:{projects:ArchiveProject[];year:number|null;category:string;includeFinancialRecords:boolean;onOpen:(p:ArchiveProject,e:React.MouseEvent<HTMLButtonElement>)=>void}){
  const box=useRef<HTMLDivElement>(null);
  const host=useRef<HTMLDivElement>(null);
  const mapRef=useRef<MapInstance|null>(null);
@@ -63,7 +63,7 @@ export default function RaincaProjectMap({projects,year,category,onOpen}:{projec
   return groups;
  },new Map<string,Site>()).values());
  const allSites=[...sites,...customSites];
- const details=allSites.map(site=>({...site,projects:projects.filter(p=>site.projectIds.includes(p.id)),records:(site.records||[]).filter(r=>(year===null||r.year===year)&&(category==="Të gjitha"||r.category===category))})).filter(s=>s.projects.length||s.records.length);
+ const details=allSites.map(site=>({...site,projects:projects.filter(p=>site.projectIds.includes(p.id)),records:includeFinancialRecords?(site.records||[]).filter(r=>(year===null||r.year===year)&&(category==="Të gjitha"||r.category===category)):[]})).filter(s=>s.projects.length||s.records.length);
  const village=projects.filter(p=>p.locationScope==="VILLAGE"||villageIds.includes(p.id));
  const other=projects.filter(p=>p.locationScope!=="VILLAGE"&&!villageIds.includes(p.id)&&!allSites.some(site=>site.projectIds.includes(p.id)));
  const visibleKey=details.map(s=>s.id).join(",");
@@ -75,7 +75,7 @@ export default function RaincaProjectMap({projects,year,category,onOpen}:{projec
  const getVisual=(site:Site)=>visual[site.id]||{icon:site.symbol||"●",color:"#287455",label:site.name};
  function choose(id:string){setSelected(id);setFocusRequest(n=>n+1);}
  function overview(){const m=mapRef.current;if(!m)return;const bounds=allSites.filter(site=>visibleKey.split(",").includes(site.id)).map(site=>[site.lat,site.lng] as [number,number]);m.stop();if(bounds.length>1)m.fitBounds(bounds,{padding:[46,46],maxZoom:17});else if(bounds.length===1)m.setView(bounds[0],17);else m.setView([42.3789,21.6976],16);}
- async function toggleFullscreen(){if(!box.current)return;if(document.fullscreenElement)await document.exitFullscreen();else await box.current.requestFullscreen();}
+ function toggleFullscreen(){setFullscreen(value=>!value);}
  useEffect(()=>{
   let stopped=false;let map:MapInstance|undefined;let observer:ResizeObserver|undefined;
   const visible=allSites.filter(s=>visibleKey.split(",").includes(s.id));
@@ -111,11 +111,19 @@ export default function RaincaProjectMap({projects,year,category,onOpen}:{projec
   }).catch(()=>{if(!stopped)setStatus("error");});
   return()=>{stopped=true;observer?.disconnect();map?.remove();mapRef.current=null;markers.current={};};
  },[visibleKey,photoKey,basemap]);
- useEffect(()=>{const changed=()=>{setFullscreen(Boolean(document.fullscreenElement));window.setTimeout(()=>mapRef.current?.invalidateSize(),80);};document.addEventListener("fullscreenchange",changed);return()=>document.removeEventListener("fullscreenchange",changed);},[]);
+ useEffect(()=>{
+  const timer=window.setTimeout(()=>mapRef.current?.invalidateSize(),80);
+  if(!fullscreen)return()=>window.clearTimeout(timer);
+  const close=(event:KeyboardEvent)=>{if(event.key==="Escape"&&!document.querySelector("dialog[open]"))setFullscreen(false);};
+  window.addEventListener("keydown",close);
+  const previous=document.body.style.overflow;
+  document.body.style.overflow="hidden";
+  return()=>{window.clearTimeout(timer);window.removeEventListener("keydown",close);document.body.style.overflow=previous;};
+ },[fullscreen]);
  useEffect(()=>{for(const [id,marker] of Object.entries(markers.current)){marker.getElement()?.classList.toggle("rainca-pin-active",id===activeId);marker.setZIndexOffset(id===activeId?500:0);}},[activeId,mapLoaded]);
  useEffect(()=>{if(!focusRequest||!activeId)return;const site=allSites.find(s=>s.id===activeId);const m=mapRef.current;if(site&&m){m.stop();if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)m.setView([site.lat,site.lng],18);else m.flyTo([site.lat,site.lng],Math.max(18,m.getZoom()),{duration:.65});}},[focusRequest]);
  function projectButton(p:ArchiveProject){return <button key={p.id} type="button" className="rainca-map-project" onClick={e=>onOpen(p,e)}>{p.imageUrl&&<img src={p.imageUrl} alt="" loading="lazy"/>}<span><strong>{p.title}</strong><small>{p.year} · {p.status}</small></span><b aria-hidden="true">↗</b></button>;}
- return <div className="rainca-map-box" ref={box}>
+ return <div className={`rainca-map-box${fullscreen?" rainca-map-expanded":""}`} ref={box}>
   <header className="rainca-map-heading"><span className="eyebrow">RAINCA · HARTA E PROJEKTEVE</span><h3>Kontributet në vendlindje</h3><p>Eksploro projektet sipas vendndodhjes. Filtrat e vitit dhe kategorisë zbatohen edhe në hartë.</p></header>
   <div className="rainca-map-metrics"><div><strong>{details.length}</strong><small>Vendndodhje</small></div><div><strong>{count}</strong><small>Kontribute në pika</small></div><div><strong>{village.length}</strong><small>Në gjithë fshatin</small></div></div>
   <div className="rainca-map-tools"><div className="rainca-basemap-switch" role="group" aria-label="Pamja e hartës">{satelliteKey&&<button type="button" aria-pressed={basemap==="satellite"} onClick={()=>{setSatelliteError(false);setBasemap("satellite");}}>Satelit HD</button>}<button type="button" aria-pressed={basemap==="street"} onClick={()=>setBasemap("street")}>Rrugët</button></div><button type="button" onClick={overview} disabled={!mapLoaded}>⌖ Të gjitha pikat</button><button type="button" onClick={toggleFullscreen}>{fullscreen?"Mbyll ekranin e plotë":"⛶ Ekran i plotë"}</button></div>

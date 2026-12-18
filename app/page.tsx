@@ -33,12 +33,10 @@ export default async function Home() {
   };
   const finance = financialSources.map((source) => ({
     year: source.year,
-    fundCHF: financeNumber(source, "endingBalanceCHF") ?? source.highlights.find((item) => item.currency === "CHF" && /fondit|gjendja/i.test(item.label))?.amount ?? null,
-    incomeCHF: financeNumber(source, "annualIncomeCHF") ?? financeNumber(source, "membershipIncomeCHF"),
+    fundCHF: financeNumber(source, "endingBalanceCHF") ?? (source.year === 2025 ? source.highlights.find((item) => item.currency === "CHF" && /gjendja.*fondit/i.test(item.label))?.amount ?? null : null),
+    incomeCHF: financeNumber(source, "annualIncomeCHF"),
     expensesCHF: financeNumber(source, "annualExpensesCHF"),
-    label: financeNumber(source, "endingBalanceCHF") !== null
-      ? `Gjendja e dokumentuar${"endingDate" in source && source.endingDate ? ` · ${source.endingDate}` : ""}`
-      : "Vlera e dokumentuar"
+    label: source.sourceTitle
   })).sort((a, b) => b.year - a.year);
   const archive = publicArchiveProjects(projects);
 
@@ -52,7 +50,7 @@ export default async function Home() {
             <span className="premium-eyebrow light">SHOQATA RAINCA · 2010—2026</span>
             <h1>Për Raincën.<br/><em>Bashkë.</em></h1>
             <p>Një komunitet që e kthen solidaritetin e diasporës në projekte, kujdes dhe mundësi për vendlindjen.</p>
-            <div className="premium-home-actions"><Link href="/projektet">Eksploro projektet <span>↗</span></Link><Link href="/#anetaresia">Bëhu anëtar</Link></div>
+            <div className="premium-home-actions"><Link href="/projektet">Eksploro projektet <span>↗</span></Link><Link href="/behu-anetar">Bëhu anëtar</Link></div>
           </div>
           <div className="premium-hero-stats" data-reveal>
             <article><strong><CountUp value={members.length}/></strong><span>Anëtarë në listën aktuale</span></article>

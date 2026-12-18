@@ -63,7 +63,7 @@ export type V2Donation = {
   currency: string;
   purpose: string;
   note: string | null;
-  status: "PLEDGED" | "COLLECTED" | "TRANSFERRED";
+  status: "PLEDGED" | "COLLECTED" | "TRANSFERRED" | null;
   published: boolean;
   createdAt: Date;
 };
@@ -130,7 +130,7 @@ export async function ensureV2TransparencyTables() {
       created_at timestamptz not null default now()
     )
   `);
-  await prisma.$executeRawUnsafe(`alter table v2_donations add column if not exists status text not null default 'COLLECTED'`);
+  await prisma.$executeRawUnsafe(`alter table v2_donations add column if not exists lifecycle_status text`);
 
 
   await prisma.$executeRawUnsafe(`
@@ -298,7 +298,7 @@ export async function getV2Donations(includeUnpublished = false) {
       currency,
       purpose,
       note,
-      status,
+      lifecycle_status as status,
       published,
       created_at as "createdAt"
     from v2_donations
@@ -326,4 +326,11 @@ export function formatPublicDate(value: string) {
     year: "numeric",
     timeZone: "Europe/Zurich"
   }).format(date);
+}
+
+export function donationStatusLabel(status: V2Donation["status"]) {
+  if (status === "PLEDGED") return "Premtuar";
+  if (status === "COLLECTED") return "Mbledhur";
+  if (status === "TRANSFERRED") return "Transferuar";
+  return "Pa status të konfirmuar";
 }

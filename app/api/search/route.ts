@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { documentedProjects } from "@/data/documented-projects";
 import { historyNotes } from "@/data/historical-rainca";
 import { getV2Events, getV2Projects } from "@/lib/v2-content";
 import { getV2Documents } from "@/lib/v2-transparency";
@@ -23,7 +22,7 @@ function normalized(value: string) {
 }
 
 export async function GET(request: NextRequest) {
-  const query = normalized(request.nextUrl.searchParams.get("q")?.trim() || "");
+  const query = normalized(request.nextUrl.searchParams.get("q")?.trim().slice(0, 100) || "");
   if (query.length < 2) return NextResponse.json({ results: [] });
 
   const [projects, events, documents, communityHistory, initiatives] = await Promise.all([
@@ -34,7 +33,7 @@ export async function GET(request: NextRequest) {
     getCommunityInitiatives().catch(() => [])
   ]);
 
-  const projectRows = (projects.length ? projects : documentedProjects).map((project) => ({
+  const projectRows = projects.map((project) => ({
     title: project.title,
     description: project.summary,
     href: `/projektet?projekt=${encodeURIComponent(project.id)}`,

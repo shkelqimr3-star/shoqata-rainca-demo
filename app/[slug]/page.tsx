@@ -1,8 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 
 const redirects: Record<string,string> = {
+  "projekte": "/projektet",
   "raportet-financiare": "/transparenca",
-  "behu-anetar": "/#anetaresia",
   "donacione": "/donacionet",
   "statuti": "/dokumentet",
   "kontakt": "/rreth-shoqates"

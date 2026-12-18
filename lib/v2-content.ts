@@ -195,10 +195,19 @@ export async function ensureV2ContentTables() {
     }
   });
 
-  // Apply only documented locations after all non-destructive imports have run.
-  for (const [id, latitude, longitude, label, scope] of documentedLocations) {
-    await prisma.$executeRaw`update v2_projects set latitude=coalesce(latitude,${latitude}), longitude=coalesce(longitude,${longitude}), location_label=coalesce(location_label,${label}), location_scope=coalesce(location_scope,${scope}) where id=${id}`;
-  }
+  // Fill missing locations once, preserving subsequent administrator changes.
+  await prisma.$transaction(async (tx) => {
+    const imported = await tx.$queryRaw<Array<{ key: string }>>`
+      insert into v2_meta(key, value) values ('documented_project_locations_v1', '1')
+      on conflict (key) do nothing returning key
+    `;
+    if (!imported.length) return;
+    for (const [id, latitude, longitude, label, scope] of documentedLocations) {
+      await tx.$executeRaw`update v2_projects
+        set latitude=${latitude}, longitude=${longitude}, location_label=coalesce(location_label,${label}), location_scope=${scope}
+        where id=${id} and location_scope is null and latitude is null and longitude is null`;
+    }
+  });
 
   return true;
 }

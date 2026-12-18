@@ -23,7 +23,7 @@ export default function MemberDirectoryV2({ members }: { members: MemberRecord[]
             .map((member) => member.neighborhood)
             .filter((value): value is string => Boolean(value))
         )
-      ).sort((a, b) => a.localeCompare(b, "sq")),
+      ).sort(),
     [members]
   );
 
