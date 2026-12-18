@@ -9,7 +9,6 @@ export const metadata: Metadata = {
   description: "Faqja zyrtare e Shoqatës Rainca – aktivitete, projekte, anëtarësi dhe transparencë.",
   applicationName: "Shoqata Rainca",
   keywords: ["Shoqata Rainca", "Raincë", "diaspora", "projekte", "anëtarësi", "transparencë"],
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "sq_AL",

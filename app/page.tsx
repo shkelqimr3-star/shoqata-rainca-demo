@@ -13,6 +13,7 @@ import { getV2Members } from "@/lib/v2-members";
 import { getV2TransparencySettings } from "@/lib/v2-transparency";
 
 export const dynamic = "force-dynamic";
+export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const [events, projects, memberData, settings] = await Promise.all([

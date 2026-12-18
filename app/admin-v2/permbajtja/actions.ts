@@ -62,8 +62,6 @@ export async function createEventV2(formData: FormData) {
   const startsAt = toDateTime(text(formData, "startsAt"));
   const imageUrl = nullable(formData, "imageUrl");
   const published = bool(formData, "published");
-  const point = coordinates(formData);
-
   if (!title || !description || !location || !startsAt) {
     redirect("/admin-v2/permbajtja?error=event");
   }

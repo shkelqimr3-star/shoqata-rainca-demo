@@ -513,11 +513,6 @@ a { color: inherit; }
 }
 
 /* Ngarkimi, harta dhe mjetet e administratorit */
-.premium-loading { min-height: 100dvh; padding: 9vh max(24px,6vw); background: var(--cream-50); }
-.premium-loading-hero { height: 45vh; padding: 7%; display: grid; align-content: end; gap: 16px; border-radius: 28px; background: #e8ebe6; }
-.premium-loading-hero i, .premium-loading-grid i { display: block; border-radius: 10px; background: linear-gradient(90deg,#e1e6e1 20%,#f6f7f3 50%,#e1e6e1 80%); background-size: 220% 100%; animation: premium-shimmer 1.15s linear infinite; }
-.premium-loading-hero i:nth-child(1) { width: 18%; height: 12px; }.premium-loading-hero i:nth-child(2) { width: 62%; height: 64px; }.premium-loading-hero i:nth-child(3) { width: 42%; height: 18px; }
-.premium-loading-grid { margin-top: 24px; display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }.premium-loading-grid i { height: 220px; }
 @keyframes premium-shimmer { to { background-position: -220% 0; } }
 .finance-v3-chart { animation: finance-enter .38s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes finance-enter { from { opacity: 0; transform: translateY(8px); } }
@@ -531,6 +526,15 @@ a { color: inherit; }
 .featured-document-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .premium-gallery-videos { margin-top: 3rem; }
 .membership-application { max-width: 680px; margin-inline: auto; }
+.association-calendar { margin-top: 3rem; max-width: 720px; padding: clamp(14px, 3vw, 28px); border: 1px solid var(--premium-line); border-radius: var(--premium-radius); background: var(--paper); }
+.association-calendar header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.association-calendar h2 { margin: 0; font: 500 clamp(1.6rem, 3vw, 2.2rem) Georgia, serif; }
+.association-calendar label { display: flex; align-items: center; gap: .5rem; }
+.association-calendar select { padding: .5rem; border: 1px solid var(--premium-line); border-radius: .5rem; }
+.association-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 4px; text-align: center; }
+.association-calendar-grid > * { min-height: 40px; display: grid; place-items: center; border-radius: .5rem; font-size: .85rem; }
+.association-calendar-grid > a { color: #fff; background: var(--forest-800); font-weight: 850; }
+.association-calendar > p, .association-calendar > ul { margin: 1rem 0 0; color: var(--premium-muted); font-size: .9rem; }
 .rainca-map-message { background: linear-gradient(90deg,rgba(244,243,237,.92),rgba(255,255,255,.92),rgba(244,243,237,.92)); background-size: 200% 100%; animation: premium-shimmer 1.2s linear infinite; }
 
 .admin-map-picker { min-width: 0; margin: 4px 0; padding: 18px; display: grid; gap: 14px; border: 1px solid #d5ded7; border-radius: 14px; }
@@ -549,7 +553,6 @@ a { color: inherit; }
 .admin-community-proposals form { display: flex; gap: 8px; }.admin-community-proposals select { min-width: 0; flex: 1; }
 
 @media (max-width:700px) {
-  .premium-loading { padding: 18px 16px; }.premium-loading-grid { grid-template-columns: 1fr; }.premium-loading-grid i:not(:first-child) { display:none; }
   .admin-community-proposals { grid-template-columns: 1fr; }
   .admin-map-canvas { height: 270px; }
 }
