@@ -24,7 +24,7 @@ export type PublicFinancialEntry = {
   currency: string;
   documentUrl: string | null;
 };
-export type PublicMembershipYear = { year: number; membersWithPayment: number; recordedCHF: number };
+export type PublicMembershipYear = { year: number; membersWithPayment: number; recordedCHF: number | null };
 export type SourceSnapshot = {
   readonly year: number;
   readonly sourceTitle: string;
@@ -44,7 +44,7 @@ const palette = ["#245c41", "#a73f45", "#85a894", "#d9aa6c", "#67849b", "#9d8dbe
 const franc = (value: number) => new Intl.NumberFormat("de-CH", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);
 const amount = (value: number | null) => value === null ? "—" : franc(value) + " CHF";
 // ECB annual average CHF per EUR, series EXR.A.CHF.EUR.SP00.A (2015–2025).
-// 2026 is not yet a completed annual period; do not silently reuse another year's rate.
+// Do not use a previous year's exchange rate when the selected year has no verified annual rate.
 const eurRates: Record<number, number> = {2015:1.0679,2016:1.0902,2017:1.1117,2018:1.1550,2019:1.1124,2020:1.0705,2021:1.0811,2022:1.0047,2023:0.9718,2024:0.9526,2025:0.9370};
 function inCHF(item: PublicFinancialEntry): number | null {
   if (item.currency === "CHF") return item.amount;
@@ -64,7 +64,7 @@ export default function FinancialDashboard({ reports, entries, membership, sourc
     Array.from(new Set([...membership.map(item => item.year), ...reports.map(item => item.year), ...entries.map(item => item.year), ...sources.map(item => item.year)]))
       .sort((a, b) => b - a),
   [reports, entries, membership, sources]);
-  const [selectedYear, setSelectedYear] = useState<number>(years.find(year => sources.some(source => source.year === year) || reports.some(report => report.year === year) || entries.some(entry => entry.year === year)) ?? years[0] ?? 2026);
+  const [selectedYear, setSelectedYear] = useState<number>(years.find(year => sources.some(source => source.year === year) || reports.some(report => report.year === year) || entries.some(entry => entry.year === year)) ?? years[0] ?? 2023);
   const [direction, setDirection] = useState<"OUT" | "IN">("OUT");
   const [category, setCategory] = useState<string | null>(null);
 

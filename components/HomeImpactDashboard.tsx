@@ -3,23 +3,23 @@
 import Link from "next/link";
 import { useState } from "react";
 
-type Membership = { year: number; paid: number; amountCHF: number };
+type Membership = { year: number; paid: number; recorded: number; amountCHF: number | null };
 type Finance = { year: number; fundCHF: number | null; incomeCHF: number | null; expensesCHF: number | null; label: string };
 
 const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 const format = (value: number) => number.format(value).replaceAll(",", "’");
 const financeMetrics = { fundCHF: "Gjendja e fondit", incomeCHF: "Të hyrat vjetore", expensesCHF: "Shpenzimet vjetore" } as const;
 
-export default function HomeImpactDashboard({ membership, finance, totalMembers }: { membership: Membership[]; finance: Finance[]; totalMembers: number }) {
+export default function HomeImpactDashboard({ membership, finance, totalMembers, currentYear }: { membership: Membership[]; finance: Finance[]; totalMembers: number; currentYear: number }) {
   const [mode, setMode] = useState<"membership" | "finance">("membership");
   const records = mode === "membership" ? membership : finance;
-  const [memberYear, setMemberYear] = useState(membership.at(-1)?.year || 2026);
+  const [memberYear, setMemberYear] = useState(currentYear);
   const [financeYear, setFinanceYear] = useState(finance[0]?.year || 2025);
   const [metric, setMetric] = useState<keyof typeof financeMetrics>("fundCHF");
   const selectedYear = mode === "membership" ? memberYear : financeYear;
   const membershipRow = membership.find((row) => row.year === memberYear) || membership.at(-1);
   const financeRow = finance.find((row) => row.year === financeYear) || finance[0];
-  const values = mode === "membership" ? membership.map((row) => row.paid) : finance.map((row) => row[metric]);
+  const values = mode === "membership" ? membership.map((row) => row.recorded > 0 ? row.paid : null) : finance.map((row) => row[metric]);
   const max = Math.max(1, ...values.map((value) => value ?? 0));
 
   return (
@@ -54,8 +54,7 @@ export default function HomeImpactDashboard({ membership, finance, totalMembers 
               <span className="impact-detail-year">{selectedYear}</span>
               {mode === "membership" && membershipRow ? <>
                 <small>Me pagesë të regjistruar</small><strong>{format(membershipRow.paid)}</strong>
-                <div className="impact-progress"><i style={{ width: `${Math.min(100, membershipRow.paid / Math.max(1, totalMembers) * 100)}%` }} /></div>
-                <p>{Math.round(membershipRow.paid / Math.max(1, totalMembers) * 100)}% e listës aktuale · {format(membershipRow.amountCHF)} CHF të shënuara.</p>
+                {membershipRow.recorded > 0 ? <><div className="impact-progress"><i style={{ width: `${Math.min(100, membershipRow.paid / Math.max(1, totalMembers) * 100)}%` }} /></div><p>{Math.round(membershipRow.paid / Math.max(1, totalMembers) * 100)}% e listës aktuale · {membershipRow.amountCHF === null ? "—" : format(membershipRow.amountCHF) + " CHF"} të shënuara.</p></> : <p>Ende nuk ka shuma të regjistruara për {membershipRow.year}.</p>}
                 <Link href="/antaret">Shiko listën e anëtarëve <b>↗</b></Link>
               </> : financeRow ? <>
                 <small>{financeMetrics[metric]}</small><strong>{financeRow[metric] === null ? "—" : `${format(financeRow[metric])} CHF`}</strong>

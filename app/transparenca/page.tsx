@@ -4,6 +4,7 @@ import FinancialDashboard from "@/components/FinancialDashboard";
 import PageHero from "@/components/PageHero";
 import { financialSources } from "@/data/finance-sources";
 import { getV2Members } from "@/lib/v2-members";
+import { membershipSummary } from "@/lib/membership-years";
 import { getV2Documents, getV2FinancialEntries, getV2FinancialReports } from "@/lib/v2-transparency";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Transparenca", description: "Dashboa
 export default async function TransparencyPage() {
   const [reports, entries, documents, memberData] = await Promise.all([getV2FinancialReports(), getV2FinancialEntries(), getV2Documents(), getV2Members()]);
   const members = memberData.members.filter((member) => !member.archived);
-  const membership = (["2023","2024","2025","2026"] as const).map((year) => ({year: Number(year), membersWithPayment: members.filter((member) => member.payments[year] > 0).length, recordedCHF: members.reduce((sum, member) => sum + member.payments[year], 0)}));
+  const membership = memberData.calendar.publicYears.map(year => { const row = membershipSummary(members, year); return {year: row.year, membersWithPayment: row.paid, recordedCHF: row.amountCHF}; });
   const dashboardReports = reports.map((report) => ({id: report.id, year: report.year, title: report.title, income: report.income === null ? null : Number(report.income), expenses: report.expenses === null ? null : Number(report.expenses), note: report.note, pdfUrl: report.pdfUrl}));
   const dashboardEntries = entries.map((entry) => ({id: entry.id, year: entry.year, entryDate: entry.entryDate, title: entry.title, category: entry.category, direction: entry.direction, amount: Number(entry.amount), currency: entry.currency, documentUrl: entry.documentUrl}));
   return <main><PageHero eyebrow="TRANSPARENCA FINANCIARE" title="Shifra me burim. Jo supozime." description="Monedhat nuk përzihen pa kurs të dokumentuar, mungesa e të dhënave nuk paraqitet si zero dhe zërat e njëjtë nuk numërohen dy herë." action={{href:"/dokumentet",label:"Dokumentet publike"}}/>

@@ -10,6 +10,7 @@ import { publicPaymentBank } from "@/data/payment-source";
 import { publicArchiveProjects } from "@/lib/public-project-archive";
 import { formatEventDate, formatEventTime, getV2Events, getV2Projects } from "@/lib/v2-content";
 import { getV2Members } from "@/lib/v2-members";
+import { membershipSummary } from "@/lib/membership-years";
 import { getV2TransparencySettings } from "@/lib/v2-transparency";
 
 export const dynamic = "force-dynamic";
@@ -22,12 +23,9 @@ export default async function Home() {
   const now = new Date();
   const nextEvent = events.find((event) => event.startsAt >= now);
   const members = memberData.members.filter((member) => !member.archived);
-  const membership = (["2023", "2024", "2025", "2026"] as const).map((year) => ({
-    year: Number(year),
-    paid: members.filter((member) => member.payments[year] > 0).length,
-    amountCHF: members.reduce((sum, member) => sum + member.payments[year], 0)
-  }));
-  const latest = membership.find((row) => row.year === 2026) || membership.at(-1)!;
+  const calendar = memberData.calendar;
+  const membership = calendar.publicYears.map(year => membershipSummary(members, year));
+  const latest = membershipSummary(members, calendar.current);
   const financeNumber = (source: unknown, key: string) => {
     const value = (source as Record<string, unknown>)[key];
     return typeof value === "number" ? value : null;
@@ -48,14 +46,14 @@ export default async function Home() {
         <div className="premium-home-shade" />
         <div className="premium-shell premium-home-content">
           <div className="premium-home-copy" data-reveal>
-            <span className="premium-eyebrow light">SHOQATA RAINCA · 2010—2026</span>
+            <span className="premium-eyebrow light">SHOQATA RAINCA · 2010—{calendar.currentYear}</span>
             <h1>Për Raincën.<br/><em>Bashkë.</em></h1>
             <p>Një komunitet që e kthen solidaritetin e diasporës në projekte, kujdes dhe mundësi për vendlindjen.</p>
             <div className="premium-home-actions"><Link href="/projektet">Eksploro projektet <span>↗</span></Link><Link href="/behu-anetar">Bëhu anëtar</Link></div>
           </div>
           <div className="premium-hero-stats" data-reveal>
             <article><strong><CountUp value={members.length}/></strong><span>Anëtarë në listën aktuale</span></article>
-            <article><strong><CountUp value={latest.paid}/></strong><span>Me pagesë të regjistruar · 2026</span></article>
+            <article><strong><CountUp value={latest.paid}/></strong><span>Me pagesë të regjistruar · {calendar.currentYear}</span></article>
             <article><strong><CountUp value={100} suffix=" CHF"/></strong><span>Anëtarësia standarde vjetore</span></article>
           </div>
         </div>
@@ -71,7 +69,7 @@ export default async function Home() {
         </div>
       </section>}
 
-      <div id="ndikimi"><HomeImpactDashboard membership={membership} finance={finance} totalMembers={members.length} /></div>
+      <div id="ndikimi"><HomeImpactDashboard membership={membership} finance={finance} totalMembers={members.length} currentYear={calendar.currentYear} /></div>
 
       <section className="home-map-intro">
         <div className="premium-shell home-section-heading" data-reveal>
@@ -96,7 +94,7 @@ export default async function Home() {
       <section className="premium-home-story">
         <div className="premium-shell" data-reveal>
           <span className="premium-eyebrow">QË NGA VITI 2010</span>
-          <div><h2>Një histori e shkruar me kontribute.</h2><div><p>Shoqata u themelua më 23 maj 2010 në Regensdorf të Zürichut. Arkivi digjital lidh projektet, vendimet, fotografitë dhe burimet e dokumentuara pa mbushur boshllëqet me të dhëna të sajuara.</p><Link href="/rreth-shoqates#historiku">Eksploro historikun 2010–2026 <span>↗</span></Link></div></div>
+          <div><h2>Një histori e shkruar me kontribute.</h2><div><p>Shoqata u themelua më 23 maj 2010 në Regensdorf të Zürichut. Arkivi digjital lidh projektet, vendimet, fotografitë dhe burimet e dokumentuara pa mbushur boshllëqet me të dhëna të sajuara.</p><Link href="/rreth-shoqates#historiku">Eksploro historikun 2010–{calendar.currentYear} <span>↗</span></Link></div></div>
         </div>
       </section>
 

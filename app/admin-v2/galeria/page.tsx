@@ -1,3 +1,4 @@
+import { associationYear } from "@/lib/membership-years";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import DirectUploadField from "@/components/admin/DirectUploadField";
@@ -46,10 +47,10 @@ export default async function AdminGalleryPage({
               <h3>Shto në galeri</h3>
               <label><span>Titulli</span><input name="title" required /></label>
               <div className="admin-content-inline">
-                <label><span>Viti</span><input name="year" type="number" defaultValue="2026" required /></label>
+                <label><span>Viti</span><input name="year" type="number" defaultValue={associationYear()} required /></label>
                 <label><span>Lloji</span><select name="mediaType" defaultValue="image"><option value="image">Foto</option><option value="video">Video / link</option></select></label>
               </div>
-              <label><span>Eventi / grupi</span><input name="eventLabel" placeholder="p.sh. Festa 2026" /></label>
+              <label><span>Eventi / grupi</span><input name="eventLabel" placeholder={`p.sh. Festa ${associationYear()}`} /></label>
               <label><span>Projekti i lidhur</span><select name="projectId" defaultValue=""><option value="">Pa projekt të lidhur</option>{projects.map(project=><option key={project.id} value={project.id}>{project.year} · {project.title}</option>)}</select></label>
               <label><span>Data e fotografisë</span><input name="takenDate" type="date" /></label>
               <label><span>Përshkrimi</span><textarea name="caption" rows={3} /></label>

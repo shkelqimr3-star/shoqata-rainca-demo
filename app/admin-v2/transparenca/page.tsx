@@ -1,3 +1,4 @@
+import { associationYear } from "@/lib/membership-years";
 import Link from "next/link";
 import DirectUploadField from "@/components/admin/DirectUploadField";
 import { redirect } from "next/navigation";
@@ -112,8 +113,8 @@ export default async function AdminTransparencyPage({
             <form action={createFinancialReport} className="admin-v2-card admin-content-form">
               <h3>Shto raport</h3>
               <div className="admin-content-inline">
-                <label><span>Viti</span><input name="year" type="number" defaultValue="2026" required /></label>
-                <label><span>Titulli</span><input name="title" placeholder="Raporti financiar 2026" required /></label>
+                <label><span>Viti</span><input name="year" type="number" defaultValue={associationYear()} required /></label>
+                <label><span>Titulli</span><input name="title" placeholder={`Raporti financiar ${associationYear()}`} required /></label>
               </div>
               <div className="admin-content-inline">
                 <label><span>Të hyra (opsionale)</span><input name="income" type="number" min="0" step="0.01" /></label>

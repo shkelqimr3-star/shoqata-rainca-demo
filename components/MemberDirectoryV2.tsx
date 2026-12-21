@@ -3,16 +3,12 @@
 import { useMemo, useState } from "react";
 import type { MemberRecord, PaymentYear } from "@/data/member-records";
 
-const years: PaymentYear[] = ["2026", "2025", "2024", "2023"];
+import { membershipSummary, paymentAmount } from "@/lib/membership-years";
 
-function paymentLabel(amount: number, isBlank: boolean) {
-  return isBlank ? "—" : String(amount);
-}
-
-export default function MemberDirectoryV2({ members }: { members: MemberRecord[] }) {
+export default function MemberDirectoryV2({ members, years, currentYear }: { members: MemberRecord[]; years: PaymentYear[]; currentYear: PaymentYear }) {
   const [query, setQuery] = useState("");
-  const [year, setYear] = useState<PaymentYear | "all">("2026");
-  const [status, setStatus] = useState<"all" | "paid" | "open">("all");
+  const [year, setYear] = useState<PaymentYear | "all">(currentYear);
+  const [status, setStatus] = useState<"all" | "paid" | "open" | "missing" | "zero">("all");
   const [neighborhood, setNeighborhood] = useState("all");
 
   const neighborhoods = useMemo(
@@ -37,15 +33,19 @@ export default function MemberDirectoryV2({ members }: { members: MemberRecord[]
       if (neighborhood !== "all" && member.neighborhood !== neighborhood) return false;
 
       if (year !== "all" && status !== "all") {
-        const paid = member.payments[year] > 0;
+        const amount = paymentAmount(member, year);
+        const paid = (amount ?? 0) > 0;
         if (status === "paid" && !paid) return false;
         if (status === "open" && paid) return false;
+        if (status === "missing" && amount !== null) return false;
+        if (status === "zero" && amount !== 0) return false;
       }
 
       return true;
     });
   }, [members, neighborhood, query, year, status]);
 
+  const selectedSummary = year === "all" ? null : membershipSummary(members, year);
   return (
     <div className="member-directory">
       <div className="member-filters">
@@ -65,7 +65,7 @@ export default function MemberDirectoryV2({ members }: { members: MemberRecord[]
             onChange={(event) => setYear(event.target.value as PaymentYear | "all")}
           >
             <option value="all">Të gjitha</option>
-            {years.map((item) => (
+            {[...years].reverse().map((item) => (
               <option key={item} value={item}>
                 {item}
               </option>
@@ -95,13 +95,15 @@ export default function MemberDirectoryV2({ members }: { members: MemberRecord[]
           <select
             value={status}
             onChange={(event) =>
-              setStatus(event.target.value as "all" | "paid" | "open")
+              setStatus(event.target.value as "all" | "paid" | "open" | "missing" | "zero")
             }
             disabled={year === "all"}
           >
             <option value="all">Të gjithë</option>
             <option value="paid">Me pagesë</option>
-            <option value="open">Pa pagesë</option>
+            <option value="open">Pa pagesë pozitive</option>
+            <option value="missing">Pa regjistrim (—)</option>
+            <option value="zero">Zero e regjistruar</option>
           </select>
         </label>
       </div>
@@ -117,6 +119,7 @@ export default function MemberDirectoryV2({ members }: { members: MemberRecord[]
         </span>
       </div>
 
+      {selectedSummary && <div className="member-meta" aria-live="polite"><span><strong>{selectedSummary.year}:</strong> {selectedSummary.paid} me pagesë · {members.length - selectedSummary.recorded} pa regjistrim</span><span>{selectedSummary.amountCHF === null ? "Ende pa shuma të regjistruara" : new Intl.NumberFormat("de-CH").format(selectedSummary.amountCHF) + " CHF të regjistruara"}</span></div>}
       <div className="member-table-wrap">
         <table className="member-table">
           <thead>
@@ -124,10 +127,7 @@ export default function MemberDirectoryV2({ members }: { members: MemberRecord[]
               <th>Nr.</th>
               <th>Anëtari</th>
               <th>Lagjja</th>
-              <th>2023</th>
-              <th>2024</th>
-              <th>2025</th>
-              <th>2026</th>
+              {years.map(paymentYear => <th key={paymentYear}>{paymentYear}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -142,25 +142,25 @@ export default function MemberDirectoryV2({ members }: { members: MemberRecord[]
                 <td className="member-neighborhood">
                   {member.neighborhood || "—"}
                 </td>
-                {(["2023", "2024", "2025", "2026"] as PaymentYear[]).map(
+                {years.map(
                   (paymentYear) => {
-                    const amount = member.payments[paymentYear];
-                    const isBlank = member.blankYears?.includes(paymentYear) ?? false;
+                    const amount = paymentAmount(member, paymentYear);
+                    const isBlank = amount === null;
                     return (
                       <td key={paymentYear}>
                         <span
                           className={
-                            amount > 0
+                            (amount ?? 0) > 0
                               ? "payment-badge paid"
                               : "payment-badge open"
                           }
                           title={
                             isBlank
-                              ? "Nuk ka shumë të shënuar në dokument"
+                              ? "Nuk ka shumë të regjistruar për këtë vit"
                               : `${amount} CHF sipas listës`
                           }
                         >
-                          {paymentLabel(amount, isBlank)}
+                          {amount === null ? "—" : amount}
                         </span>
                       </td>
                     );

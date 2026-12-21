@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminMembersPage({ searchParams }: { searchParams: Promise<Record<string,string | string[] | undefined>> }) {
   if (!(await isV2Admin())) redirect("/admin-v2");
   const params = await searchParams;
-  const { members, databaseMode } = await getV2Members();
+  const { members, databaseMode, calendar } = await getV2Members();
   const active = members.filter((m) => !m.archived).length;
   const withNeighborhood = members.filter((m) => !m.archived && m.neighborhood).length;
 
@@ -38,7 +38,7 @@ export default async function AdminMembersPage({ searchParams }: { searchParams:
         {params.saved === "1" && <div className="admin-v2-success">Të dhënat e anëtarit u ruajtën.</div>}
         {params.error && <div className="admin-v2-alert">Ndryshimi nuk u ruajt ({String(params.error)}).</div>}
 
-        <AdminMembersManager members={members} databaseMode={databaseMode} />
+        <AdminMembersManager members={members} databaseMode={databaseMode} years={calendar.adminYears} />
       </div>
     </main>
   );

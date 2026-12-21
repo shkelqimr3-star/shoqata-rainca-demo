@@ -1,4 +1,4 @@
-export type PaymentYear = "2023" | "2024" | "2025" | "2026";
+export type PaymentYear = `${number}`;
 
 export type MemberRecord = {
   sourceIndex: number;

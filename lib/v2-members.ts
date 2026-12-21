@@ -1,5 +1,6 @@
 import { memberRecords, type MemberRecord, type PaymentYear } from "@/data/member-records";
 import { prisma } from "@/lib/prisma";
+import { isPaymentYear, paymentCalendar } from "@/lib/membership-years";
 
 export type V2PaymentOverride = {
   id: string;
@@ -42,11 +43,11 @@ function numberValue(value: unknown) {
 
 function parseOverride(note: string | null | undefined) {
   if (!note) return null;
-  const match = note.match(/^V2_OVERRIDE:(\d+):(2023|2024|2025|2026)(?::([^:]+))?/);
-  if (!match) return null;
+  const match = note.match(/^V2_OVERRIDE:(\d+):(\d{4})(?::([^:]+))?$/);
+  if (!match || !isPaymentYear(match[2])) return null;
   return {
     sourceIndex: Number(match[1]),
-    year: match[2] as PaymentYear,
+    year: match[2],
     method: match[3] || "bank"
   };
 }
@@ -64,9 +65,11 @@ function parseProfile(note: string | null | undefined) {
 
 export async function getV2Members() {
   const members = cloneMembers();
+  const now = new Date();
   if (!process.env.DATABASE_URL) {
     return {
       members,
+      calendar: paymentCalendar(now),
       databaseMode: false,
       overrides: [] as V2PaymentOverride[],
       profiles: [] as V2Profile[]
@@ -112,7 +115,8 @@ export async function getV2Members() {
           neighborhood: row.city || null,
           archived: row.status === "ARCHIVED",
           isNew: true,
-          payments: { "2023": 0, "2024": 0, "2025": 0, "2026": 0 }
+          payments: {},
+          blankYears: []
         };
         members.push(member);
       } else if (member) {
@@ -146,11 +150,12 @@ export async function getV2Members() {
     }
 
     members.sort((a,b) => a.sourceNo - b.sourceNo || a.sourceIndex - b.sourceIndex);
-    return { members, databaseMode: true, overrides, profiles };
+    return { members, databaseMode: true, overrides, profiles, calendar: paymentCalendar(now, overrides.map(row => row.year)) };
   } catch (error) {
     console.error("V2 member data read failed", error);
     return {
       members,
+      calendar: paymentCalendar(now),
       databaseMode: false,
       overrides: [] as V2PaymentOverride[],
       profiles: [] as V2Profile[]

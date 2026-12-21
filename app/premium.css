@@ -556,3 +556,7 @@ a { color: inherit; }
   .admin-community-proposals { grid-template-columns: 1fr; }
   .admin-map-canvas { height: 270px; }
 }
+
+/* Keep the year series readable as new membership years are added. */
+.impact-bars { overflow-x: auto; }
+.impact-bars button { flex-shrink: 0; }

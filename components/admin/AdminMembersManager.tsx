@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from "react";
 import type { MemberRecord, PaymentYear } from "@/data/member-records";
+import { paymentAmount } from "@/lib/membership-years";
 import { createV2Member, deleteV2Member, updateV2MemberProfile } from "@/app/admin-v2/actions";
 
-const years: PaymentYear[] = ["2023","2024","2025","2026"];
-
-export default function AdminMembersManager({ members, databaseMode }: { members: MemberRecord[]; databaseMode: boolean }) {
+export default function AdminMembersManager({ members, databaseMode, years }: { members: MemberRecord[]; databaseMode: boolean; years: PaymentYear[] }) {
   const [query, setQuery] = useState("");
   const [visibility, setVisibility] = useState<"active"|"archived"|"all">("active");
 
@@ -60,7 +59,7 @@ export default function AdminMembersManager({ members, databaseMode }: { members
                   <span>{member.neighborhood || "Lagjja pa verifikuar"}{member.isNew ? " · anëtar i shtuar nga Admin" : ""}{member.archived ? " · ARKIVUAR" : ""}</span>
                 </div>
                 <div className="admin-member-years">
-                  {years.map((year) => <span key={year} className={member.payments[year] > 0 ? "has-payment" : ""}>{year.slice(2)}: {member.payments[year] || "—"}</span>)}
+                  {years.map((year) => {const amount = paymentAmount(member, year); return <span key={year} className={(amount ?? 0) > 0 ? "has-payment" : ""}>{year.slice(2)}: {amount ?? "—"}</span>;})}
                 </div>
               </summary>
 

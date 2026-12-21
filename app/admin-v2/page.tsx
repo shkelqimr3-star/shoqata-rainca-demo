@@ -1,6 +1,7 @@
 // redeploy-after-admin-v2-preview-env-2
 import Link from "next/link";
 import { getV2Members } from "@/lib/v2-members";
+import { membershipSummary } from "@/lib/membership-years";
 import { isV2Admin, v2AdminConfigured } from "@/lib/v2-auth";
 import { deletePaymentOverride, loginV2, logoutV2, savePaymentOverride } from "./actions";
 
@@ -32,8 +33,9 @@ export default async function AdminV2Page({ searchParams }: { searchParams: Prom
     );
   }
 
-  const { members, databaseMode, overrides } = await getV2Members();
+  const { members, databaseMode, overrides, calendar } = await getV2Members();
   const activeMembers = members.filter((m) => !m.archived);
+  const yearStats = [calendar.current, calendar.next].map(year => membershipSummary(activeMembers, year));
   const recent = [...overrides].sort((a,b) => b.updatedAt.getTime() - a.updatedAt.getTime()).slice(0,20);
 
   return (
@@ -61,6 +63,10 @@ export default async function AdminV2Page({ searchParams }: { searchParams: Prom
           <article><span>Databaza</span><strong className={databaseMode ? "db-ok" : "db-off"}>{databaseMode ? "LIVE" : "OFF"}</strong><small>{databaseMode ? "ruajtje reale" : "vetëm preview"}</small></article>
         </div>
 
+        <div className="admin-v2-stats" aria-label="Pasqyra e pagesave sipas vitit">
+          {yearStats.map(row => <article key={row.year}><span>{row.year === calendar.currentYear ? "Viti aktual" : "Viti i ardhshëm"} · {row.year}</span><strong>{row.paid} / {activeMembers.length}</strong><small>{row.amountCHF === null ? "Ende pa regjistrime" : new Intl.NumberFormat("de-CH").format(row.amountCHF) + " CHF të regjistruara"} · {activeMembers.length - row.recorded} pa regjistrim</small></article>)}
+        </div>
+
         {!databaseMode && <div className="admin-v2-alert">DATABASE_URL nuk është aktiv në këtë environment. Formulari nuk duhet përdorur derisa databaza të lidhet.</div>}
         {params.saved === "1" && <div className="admin-v2-success">Pagesa u ruajt dhe lista publike u përditësua.</div>}
         {params.reverted === "1" && <div className="admin-v2-success">Ndryshimi i pagesës u hoq dhe u rikthye vlera nga lista bazë.</div>}
@@ -77,7 +83,7 @@ export default async function AdminV2Page({ searchParams }: { searchParams: Prom
                 {activeMembers.map((m) => <option key={m.sourceIndex} value={m.sourceIndex}>{m.sourceNo}. {m.firstName} {m.lastName}</option>)}
               </select></label>
               <div className="admin-v2-inline">
-                <label><span>Viti</span><select name="year" defaultValue="2026"><option>2023</option><option>2024</option><option>2025</option><option>2026</option></select></label>
+                <label><span>Viti</span><select name="year" defaultValue={calendar.current}>{[...calendar.adminYears].reverse().map(year => <option key={year} value={year}>{year}{year === calendar.next ? " · parapagime" : ""}</option>)}</select></label>
                 <label><span>Shuma CHF</span><input name="amount" type="number" min="0" step="1" defaultValue="100" required /></label>
               </div>
               <label><span>Mënyra</span><select name="method" defaultValue="bank"><option value="bank">Bankë</option><option value="qr">QR</option><option value="cash">Cash</option><option value="twint">TWINT</option><option value="ch-dd">CH-DD</option></select></label>

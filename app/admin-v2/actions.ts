@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { PaymentYear } from "@/data/member-records";
+import { isPaymentYear, paymentCalendar } from "@/lib/membership-years";
 import { prisma } from "@/lib/prisma";
 import { getV2Members } from "@/lib/v2-members";
 import { checkV2Password, clearV2AdminSession, isV2Admin, setV2AdminSession } from "@/lib/v2-auth";
@@ -32,11 +32,11 @@ export async function savePaymentOverride(formData: FormData) {
   await requireAdmin();
 
   const sourceIndex = Number(formData.get("sourceIndex"));
-  const year = String(formData.get("year") || "") as PaymentYear;
+  const year = String(formData.get("year") || "");
   const amount = Number(String(formData.get("amount") || "0").replace(",", "."));
   const method = String(formData.get("method") || "bank").trim().toLowerCase().replace(/[^a-z0-9-]/g, "-") || "bank";
 
-  if (!Number.isInteger(sourceIndex) || !["2023","2024","2025","2026"].includes(year) || !Number.isFinite(amount) || amount < 0) {
+  if (!Number.isInteger(sourceIndex) || !isPaymentYear(year) || !paymentCalendar().adminYears.includes(year) || !Number.isFinite(amount) || amount < 0) {
     redirect("/admin-v2?error=validation");
   }
 
@@ -70,6 +70,8 @@ export async function savePaymentOverride(formData: FormData) {
   }
 
   revalidatePath("/antaret");
+  revalidatePath("/");
+  revalidatePath("/transparenca");
   revalidatePath("/admin-v2");
   revalidatePath("/admin-v2/antaret");
   redirect("/admin-v2?saved=1");
@@ -83,6 +85,8 @@ export async function deletePaymentOverride(formData: FormData) {
 
   await prisma.member.delete({ where: { id } });
   revalidatePath("/antaret");
+  revalidatePath("/");
+  revalidatePath("/transparenca");
   revalidatePath("/admin-v2");
   revalidatePath("/admin-v2/antaret");
   redirect("/admin-v2?reverted=1");
@@ -113,6 +117,8 @@ export async function createV2Member(formData: FormData) {
   });
 
   revalidatePath("/antaret");
+  revalidatePath("/");
+  revalidatePath("/transparenca");
   revalidatePath("/admin-v2");
   revalidatePath("/admin-v2/antaret");
   redirect("/admin-v2/antaret?created=1");
@@ -156,6 +162,8 @@ export async function updateV2MemberProfile(formData: FormData) {
   }
 
   revalidatePath("/antaret");
+  revalidatePath("/");
+  revalidatePath("/transparenca");
   revalidatePath("/admin-v2");
   revalidatePath("/admin-v2/antaret");
   redirect("/admin-v2/antaret?saved=1");
@@ -188,6 +196,8 @@ export async function deleteV2Member(formData: FormData) {
   });
 
   revalidatePath("/antaret");
+  revalidatePath("/");
+  revalidatePath("/transparenca");
   revalidatePath("/admin-v2");
   revalidatePath("/admin-v2/antaret");
   redirect("/admin-v2/antaret?deleted=1");

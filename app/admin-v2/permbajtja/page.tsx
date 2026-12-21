@@ -1,3 +1,4 @@
+import { associationYear } from "@/lib/membership-years";
 import Link from "next/link";
 import DirectUploadField from "@/components/admin/DirectUploadField";
 import AdminMapPicker from "@/components/admin/AdminMapPicker";
@@ -134,7 +135,7 @@ export default async function AdminContentPage({
                 <label><span>Statusi</span><input name="status" placeholder="Në vazhdim" required /></label>
               </div>
               <div className="admin-content-inline">
-                <label><span>Viti</span><input name="year" type="number" defaultValue="2026" required /></label>
+                <label><span>Viti</span><input name="year" type="number" defaultValue={associationYear()} required /></label>
                 <label><span>Buxheti (opsional)</span><input name="budget" type="number" min="0" step="0.01" /></label>
               </div>
               <label><span>Foto / URL</span><input name="imageUrl" placeholder="https://..." /></label>
