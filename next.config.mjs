@@ -21,6 +21,12 @@ const nextConfig = {
       source: "/admin-v2/:path*",
       headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]
     }, {
+      source: "/portali/:path*",
+      headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "private, no-store, max-age=0" }, { key: "Referrer-Policy", value: "no-referrer" }]
+    }, {
+      source: "/admin-v2/portali",
+      headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }, { key: "Referrer-Policy", value: "no-referrer" }]
+    }, {
       source: "/admin",
       headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]
     }];

@@ -48,6 +48,7 @@ export default async function AdminV2Page({ searchParams }: { searchParams: Prom
           </div>
           <div className="admin-v2-actions">
             <Link href="/admin-v2/antaret">Anëtarët</Link>
+            <Link href="/admin-v2/portali">Portali</Link>
             <Link href="/admin-v2/permbajtja">Përmbajtja</Link>
             <Link href="/admin-v2/transparenca">Transparenca</Link>
             <Link href="/admin-v2/galeria">Galeria</Link>
