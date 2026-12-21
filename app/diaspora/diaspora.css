@@ -1,0 +1,77 @@
+.diaspora-page,.diaspora-admin{--d-ink:#17392c;--d-green:#226046;--d-muted:#637469;--d-line:#d8e2d7;--d-bg:#f3f5ef;color:var(--d-ink)}
+.diaspora-admin{--portal-ink:#18392b;--portal-muted:#637367;--portal-line:#dce4dc;--portal-green:#164b35;--portal-bg:#f3f5ef}
+.diaspora-hero{background:#123b2b;color:white;overflow:hidden}
+.diaspora-hero>.premium-shell{display:grid;grid-template-columns:1fr .85fr;min-height:380px;gap:46px;align-items:center;padding-block:55px}
+.diaspora-hero h1{font-size:clamp(3rem,6vw,5.8rem);line-height:.98;letter-spacing:-.06em;font-weight:700;margin:18px 0;color:#fff}
+.diaspora-hero p{font-size:1.04rem;line-height:1.65;max-width:51ch;color:#dce7dc;margin:0 0 25px}
+.diaspora-eyebrow{display:block;color:#a8c6b0;font-size:.75rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
+.diaspora-hero-photo{height:100%;min-height:295px;background:linear-gradient(180deg,#0d241514,#0d241530),url('/rainca-original.jpeg') 50% 64%/cover;border-radius:20px;box-shadow:0 20px 70px #081e1930}
+.diaspora-action{display:inline-flex;align-items:center;justify-content:center;min-height:45px;padding:12px 19px;border-radius:9px;background:#1f6245;color:white!important;font-size:.88rem;font-weight:750;text-decoration:none;transition:background .18s,transform .18s}
+.diaspora-action:hover{background:#2e7858;transform:translateY(-1px)}
+.diaspora-hero .diaspora-action{background:#f1f3ea;color:#17452e!important}
+.diaspora-main{padding:34px 0 70px}
+.diaspora-page{background:var(--d-bg)}
+.diaspora-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 24px}
+.diaspora-stats article{background:#fff;border:1px solid var(--d-line);border-radius:15px;display:grid;gap:13px;padding:23px 20px;min-width:0}
+.diaspora-stats article span{font-size:.84rem;font-weight:700;color:#41604b}
+.diaspora-stats article strong{font-size:clamp(2rem,4vw,3rem);line-height:1;letter-spacing:-.055em}
+.diaspora-stats article small{font-size:.77rem;line-height:1.45;color:var(--d-muted)}
+.diaspora-map-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.diaspora-map-card,.diaspora-data-card{min-width:0;background:#fff;border:1px solid var(--d-line);border-radius:17px;overflow:hidden}
+.diaspora-map-bar{padding:21px 21px 17px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.diaspora-map-bar h2,.diaspora-data-card h2,.diaspora-info h2,.diaspora-admin h2{margin:0;color:var(--d-ink);font-weight:750;letter-spacing:-.035em;font-size:clamp(1.25rem,2.2vw,1.65rem)}
+.diaspora-map-bar p{color:var(--d-muted);font-size:.84rem;margin:5px 0 0}
+.diaspora-map-buttons{display:flex;gap:5px;flex-wrap:wrap}
+.diaspora-map-buttons button,.diaspora-data-heading button{padding:9px 13px;border:1px solid #d5e0d5;border-radius:8px;background:#fff;color:#24513a;font-weight:700;font-size:.8rem;cursor:pointer}
+.diaspora-map-buttons button[aria-pressed=true]{background:#205840;color:white;border-color:#205840}
+.diaspora-canvas-wrap{position:relative;width:100%;background:#e1ebe8;min-height:300px;overflow:hidden;isolation:isolate}
+.diaspora-canvas-wrap canvas{display:block;max-width:100%;cursor:crosshair;touch-action:pan-y}
+.diaspora-map-hover{pointer-events:none;position:absolute;top:10px;left:10px;background:#ffffffec;box-shadow:0 3px 14px #34574323;border:1px solid #d7e3d8;border-radius:9px;color:#234a36;padding:10px 12px;display:grid;gap:4px;max-width:65%;font-size:.76rem}
+.diaspora-map-hover span{color:#66776c}
+.diaspora-legend{display:flex;gap:14px;flex-wrap:wrap;padding:16px 21px 7px;font-size:.76rem;font-weight:650;color:#506659}
+.diaspora-legend span{display:inline-flex;align-items:center;gap:6px}
+.diaspora-legend-dot{width:11px;height:11px;border:1px solid #29734e;border-radius:50%;background:#80b18c;display:inline-block}
+.diaspora-legend-dot.neutral{background:#f5f4ec;border-color:#b9c9bd}
+.diaspora-legend-dot.home{background:#b86d37;border-color:#b86d37}
+.diaspora-map-source{font-size:.72rem;color:var(--d-muted);padding:0 21px 17px;margin:0;line-height:1.5}
+.diaspora-map-source a{color:#32654a}
+.diaspora-data-card{padding:22px;display:flex;flex-direction:column;gap:20px}
+.diaspora-data-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.diaspora-search{display:grid;gap:6px;font-size:.84rem;font-weight:650}
+.diaspora-search input,.diaspora-admin select,.diaspora-admin input:not([type=checkbox]){background:white;border:1px solid #cdd9ce;border-radius:9px;padding:12px;color:#18392b;width:100%;font:inherit}
+.diaspora-country-list{display:grid;gap:8px;max-height:430px;overflow:auto}
+.diaspora-country-row{text-align:left;padding:13px;background:#f6f8f3;border:1px solid #e1e9df;border-radius:10px;cursor:pointer;color:var(--d-ink);width:100%;font:inherit;transition:background .18s}
+.diaspora-country-row:hover{background:#e8f1e7}
+.diaspora-country-meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.diaspora-country-meta>span{display:grid;gap:5px}
+.diaspora-country-meta small{font-size:.74rem;color:var(--d-muted)}
+.diaspora-country-meta b{font-size:1.25rem}
+.diaspora-bar{height:6px;border-radius:10px;background:#dce7dc;margin-top:12px;overflow:hidden}
+.diaspora-bar i{height:100%;display:block;background:#6c9e78;border-radius:10px}
+.diaspora-empty{display:flex;flex-direction:column;gap:12px;background:#edf3e9;padding:22px;border-radius:12px}
+.diaspora-empty h3,.diaspora-selection h3{margin:0;font-size:1.08rem;color:var(--d-ink);font-weight:740}
+.diaspora-empty p,.diaspora-muted,.diaspora-selection p,.diaspora-info p{color:var(--d-muted);font-size:.91rem;line-height:1.6;margin:0}
+.diaspora-big-count{font-size:58px;font-weight:720;letter-spacing:-.07em}
+.diaspora-selection h3{margin-top:24px}
+.diaspora-selection ul{list-style:none;padding:0;display:grid;gap:10px;margin:12px 0}
+.diaspora-selection li{padding:11px 0;border-bottom:1px solid var(--d-line);display:flex;justify-content:space-between;gap:10px}
+.diaspora-info{margin-top:24px;display:flex;align-items:center;justify-content:space-between;gap:24px;background:#e5eee2;border-radius:15px;padding:25px}
+.diaspora-info>div{max-width:76ch;display:grid;gap:10px}
+.diaspora-info .diaspora-action{flex:none}
+.diaspora-admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;margin:20px 0}
+.diaspora-admin .admin-v2-card{min-width:0}
+.diaspora-admin .diaspora-review-list{display:grid;gap:12px;margin:15px 0}
+.diaspora-review-card{border:1px solid #d8e2d7;background:#f8faf6;border-radius:13px;padding:17px;display:grid;gap:10px}
+.diaspora-review-card header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.diaspora-review-card h3{font-weight:750;font-size:1rem;margin:0}
+.diaspora-review-card p{color:var(--d-muted);margin:0}
+.diaspora-review-status{border-radius:20px;background:#f0e5c9;color:#6b542d;padding:5px 9px;font-size:.75rem;font-weight:700}
+.diaspora-review-status.good{background:#dceee0;color:#245c3a}
+.diaspora-review-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.diaspora-review-actions form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.diaspora-review-actions button{background:#e5efe4!important;border:1px solid #cddccf!important;color:#21593c!important;font-size:.82rem!important;padding:8px 12px!important;border-radius:7px!important}
+.diaspora-review-actions label{font-size:.8rem;display:flex;gap:6px;align-items:center}
+.diaspora-admin .diaspora-review-actions input[type=checkbox]{width:15px;height:15px;accent-color:#216141}
+@media(max-width:900px){.diaspora-map-layout{grid-template-columns:1fr}.diaspora-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.diaspora-hero>.premium-shell{gap:25px}.diaspora-info{flex-direction:column;align-items:flex-start}}
+@media(max-width:650px){.diaspora-hero>.premium-shell{grid-template-columns:1fr;padding-block:36px;gap:22px}.diaspora-hero-photo{min-height:165px;height:185px}.diaspora-hero h1{font-size:3.3rem}.diaspora-main{padding:23px 0 42px}.diaspora-stats{gap:9px}.diaspora-stats article{padding:17px 13px;gap:11px}.diaspora-map-bar,.diaspora-data-card{padding:16px}.diaspora-map-hover{font-size:.7rem}.diaspora-legend,.diaspora-map-source{padding-inline:13px}.diaspora-hero p{font-size:.94rem}.diaspora-admin-grid{grid-template-columns:1fr}.diaspora-info{padding:20px}}
+@media(prefers-reduced-motion:reduce){.diaspora-action,.diaspora-country-row{transition:none!important;transform:none!important}}

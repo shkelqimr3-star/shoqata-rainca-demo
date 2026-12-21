@@ -79,6 +79,8 @@ export default async function Home() {
       </section>
       <ProjectArchive projects={archive} home />
 
+      <section className="premium-home-story"><div className="premium-shell" data-reveal><span className="premium-eyebrow">KOMUNITETI NËPËR BOTË</span><div><h2>Rainca nuk ka kufij.</h2><div><p>Harta e diasporës lidh anëtarët e Shoqatës përmes statistikave të verifikuara sipas shteteve dhe qyteteve, duke ruajtur privatësinë e secilit.</p><Link href="/diaspora">Eksploro hartën e diasporës <span>↗</span></Link></div></div></div></section>
+
       <section id="anetaresia" className="premium-payment-section">
         <div className="premium-shell premium-payment-grid" data-reveal>
           <div className="premium-payment-copy">

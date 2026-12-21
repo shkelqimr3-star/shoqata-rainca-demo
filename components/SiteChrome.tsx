@@ -9,6 +9,7 @@ const navigation = [
   { href: "/rreth-shoqates", label: "Rreth nesh" },
   { href: "/projektet", label: "Projektet" },
   { href: "/antaret", label: "Anëtarët" },
+  { href: "/diaspora", label: "Diaspora" },
   { href: "/transparenca", label: "Transparenca" },
   { href: "/galeria", label: "Galeria" },
   { href: "/eventet", label: "Eventet" }
@@ -97,9 +98,9 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
         <div id="mobile-menu" className={`premium-mobile-menu ${menuOpen ? "is-open" : ""}`} aria-hidden={!menuOpen}>
           <nav aria-label="Navigimi në telefon">
             {navigation.map((item, index) => <Link key={item.href} href={item.href}><small>{String(index + 1).padStart(2, "0")}</small>{item.label}</Link>)}
-            <Link href="/propozo-projekt"><small>07</small>Propozo projekt</Link>
-            <Link href="/dokumentet"><small>08</small>Dokumentet</Link>
-            <Link href="/portali"><small>09</small>Portali i anëtarëve</Link>
+            <Link href="/propozo-projekt"><small>08</small>Propozo projekt</Link>
+            <Link href="/dokumentet"><small>09</small>Dokumentet</Link>
+            <Link href="/portali"><small>10</small>Portali i anëtarëve</Link>
           </nav>
           <div className="mobile-menu-foot"><span>Raincë · Zürich</span><a href="mailto:info@shoqata-rainca.ch">info@shoqata-rainca.ch</a></div>
         </div>
@@ -109,7 +110,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
         <div className="premium-footer-main">
           <div className="premium-footer-brand"><Brand /><p>Një urë e përhershme mes Raincës dhe diasporës.</p></div>
           <div><small>Eksploro</small><Link href="/rreth-shoqates">Historiku</Link><Link href="/projektet">Projektet</Link><Link href="/transparenca">Transparenca</Link><Link href="/galeria">Galeria</Link></div>
-          <div><small>Përfshihu</small><Link href="/#anetaresia">Anëtarësia · 100 CHF</Link><Link href="/portali">Portali i anëtarëve</Link><Link href="/donacionet">Donacionet</Link><Link href="/propozo-projekt">Propozo projekt</Link><Link href="/eventet">Eventet</Link></div>
+          <div><small>Përfshihu</small><Link href="/#anetaresia">Anëtarësia · 100 CHF</Link><Link href="/portali">Portali i anëtarëve</Link><Link href="/diaspora">Diaspora</Link><Link href="/donacionet">Donacionet</Link><Link href="/propozo-projekt">Propozo projekt</Link><Link href="/eventet">Eventet</Link></div>
           <div><small>Kontakt</small><a href="mailto:info@shoqata-rainca.ch">info@shoqata-rainca.ch</a><a href="https://www.facebook.com/shoqatarainca" target="_blank" rel="noopener noreferrer">Facebook ↗</a><span>Zürich, Zvicër</span></div>
         </div>
         <div className="premium-footer-bottom"><span>© Shoqata Rainca</span><Link href="/admin-v2">Admin</Link></div>
