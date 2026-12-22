@@ -29,6 +29,7 @@ export default async function AdminGalleryPage({
             <Link href="/admin-v2/permbajtja">Përmbajtja</Link>
             <Link href="/admin-v2/transparenca">Transparenca</Link>
             <Link href="/admin-v2/komuniteti">Komuniteti</Link>
+            <Link href="/admin-v2/galeria/para-pas">Para dhe pas</Link>
             <Link href="/galeria">Publikisht</Link>
             <form action={logoutV2}><button type="submit">Dil</button></form>
           </div>

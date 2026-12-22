@@ -1,0 +1,112 @@
+.gallery-comparisons {
+  margin-bottom: clamp(2.5rem, 7vw, 5rem);
+}
+
+.gallery-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: 1.25rem;
+}
+
+.photo-comparison {
+  background: var(--paper);
+  border: 1px solid var(--premium-line);
+  border-radius: var(--premium-radius);
+  overflow: hidden;
+}
+
+.photo-comparison header,
+.photo-comparison-caption,
+.photo-comparison-control {
+  padding: .8rem 1rem;
+}
+
+.photo-comparison header p {
+  color: var(--premium-muted);
+  font-size: .85rem;
+  margin: 0 0 .25rem;
+}
+
+.photo-comparison h3 {
+  font: 500 clamp(1.25rem, 3vw, 1.8rem) Georgia, serif;
+  margin: 0;
+}
+
+.photo-comparison figure {
+  margin: 0;
+}
+
+.photo-comparison-stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--forest-900);
+}
+
+.photo-comparison-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--forest-900);
+}
+
+.photo-comparison-before {
+  clip-path: inset(0 calc(100% - var(--comparison-position)) 0 0);
+}
+
+.photo-comparison-tag {
+  position: absolute;
+  bottom: .7rem;
+  padding: .25rem .6rem;
+  border-radius: 999px;
+  background: var(--forest-900);
+  color: #fff;
+  font-size: .8rem;
+}
+
+.photo-comparison-tag-before { left: .7rem; }
+.photo-comparison-tag-after { right: .7rem; }
+
+.photo-comparison-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  left: var(--comparison-position);
+  transform: translateX(-50%);
+  background: #fff;
+  box-shadow: 0 0 3px #000b;
+  pointer-events: none;
+}
+
+.photo-comparison-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .6rem;
+  font-size: .8rem;
+}
+
+.photo-comparison-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem 1rem;
+  border-top: 1px solid var(--premium-line);
+  font-size: .85rem;
+}
+
+.photo-comparison-control input {
+  flex: 1 1 8rem;
+  min-width: 0;
+  margin: 0;
+  min-height: 2.75rem;
+  accent-color: var(--forest-800);
+}
+
+.photo-comparison-control input:focus-visible {
+  outline: 2px solid var(--forest-800);
+  outline-offset: 3px;
+}
