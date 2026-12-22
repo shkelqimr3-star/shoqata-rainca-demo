@@ -64,8 +64,9 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
         </label>
 
         <label>
-          <span>Viti</span>
+          <span id="member-filter-year">Viti</span>
           <select
+            aria-labelledby="member-filter-year"
             value={year}
             onChange={(event) => { setYear(event.target.value as PaymentYear | "all"); setVisibleCount(PAGE_SIZE); }}
           >
@@ -80,8 +81,9 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
 
         {neighborhoods.length > 0 && (
           <label>
-            <span>Lagjja</span>
+            <span id="member-filter-neighborhood">Lagjja</span>
             <select
+              aria-labelledby="member-filter-neighborhood"
               value={neighborhood}
               onChange={(event) => { setNeighborhood(event.target.value); setVisibleCount(PAGE_SIZE); }}
             >
@@ -96,8 +98,9 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
         )}
 
         <label>
-          <span>Statusi</span>
+          <span id="member-filter-status">Statusi</span>
           <select
+            aria-labelledby="member-filter-status"
             value={status}
             onChange={(event) => { setStatus(event.target.value as PaymentStatus); setVisibleCount(PAGE_SIZE); }}
             disabled={year === "all"}
@@ -142,7 +145,7 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
                     {member.firstName} {member.lastName}
                   </strong>
                 </td>
-                <td role="cell" className="member-neighborhood">
+                <td role="cell" className="member-neighborhood" data-empty={!member.neighborhood}>
                   {member.neighborhood || "—"}
                 </td>
                 {years.map(

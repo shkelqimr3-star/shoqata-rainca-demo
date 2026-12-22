@@ -5,6 +5,13 @@
   display: none;
 }
 
+.premium-hero-stats strong span {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+}
+
 .member-more {
   display: flex;
   flex-wrap: wrap;
@@ -177,6 +184,7 @@
   .premium-home-actions a { min-height: 46px; gap: 10px; }
   .premium-home-shade { background: linear-gradient(0deg, #07140ff2, #07140f8c 70%, #07140f70); }
   .premium-hero-stats { width: 100%; margin-top: 26px; }
+  .premium-hero-stats strong { font-size: clamp(20px, 6vw, 26px); }
   .premium-hero-stats span { font-size: 10px; text-transform: none; letter-spacing: 0; }
 
   .premium-page-hero { min-height: auto; }
@@ -226,6 +234,7 @@
   .member-table .member-no { grid-row: 1; grid-column: 1; color: var(--premium-muted); }
   .member-table .member-name { grid-row: 1; grid-column: 2 / -1; overflow-wrap: anywhere; }
   .member-table .member-neighborhood { grid-column: 2 / -1; padding-top: 0; font-size: 12px; }
+  .member-table .member-neighborhood[data-empty="true"] { position: absolute; clip-path: inset(50%); }
   .member-year { min-width: 0; border-radius: 8px; background: var(--cream-50); }
   .member-table tbody tr .member-year[data-selected="true"] { background: #e8efe7; }
   .member-year-label { display: block; margin-bottom: 3px; color: var(--premium-muted); font-size: 10px; font-weight: 750; }
