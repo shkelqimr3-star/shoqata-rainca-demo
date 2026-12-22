@@ -1,0 +1,60 @@
+.village-report-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: clamp(1.25rem, 3vw, 2rem);
+  align-items: start;
+}
+
+.report-form h2 {
+  font: 500 clamp(1.65rem, 3vw, 2rem) Georgia, serif;
+  margin: 0;
+}
+
+.report-form input[type="file"] {
+  height: auto;
+  padding: .65rem;
+}
+
+.report-form input[type="file"]::file-selector-button {
+  margin-right: .5rem;
+}
+
+.report-form label.admin-check {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+}
+
+.report-form .admin-check input {
+  margin: .15rem 0 0;
+  flex: 0 0 1rem;
+  height: 1rem;
+}
+
+.report-form .admin-check span {
+  font-size: .85rem;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 500;
+}
+
+.report-form small, .report-footnote {
+  color: var(--premium-muted);
+}
+
+.report-receipt, .report-error {
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: .85rem 1rem;
+  border-radius: .65rem;
+}
+
+.report-receipt { background: #e6f0e9; color: #173a2a; }
+.report-receipt p { margin: .25rem 0; }
+.report-receipt code { user-select: all; }
+.report-error { background: #faeae5; color: #7a2c2a; }
+.report-footnote { max-width: 56rem; margin: 1.5rem 0 0; font-size: .9rem; }
+
+@media (max-width: 760px) {
+  .village-report-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -14,7 +14,8 @@ const staticPages = [
   { title: "Dokumentet", description: "Raportet dhe dokumentet origjinale të publikuara.", href: "/dokumentet", type: "Faqe" },
   { title: "Donacionet", description: "Mënyrat origjinale të pagesës dhe evidenca publike.", href: "/donacionet", type: "Faqe" },
   { title: "Anëtarësia 100 CHF", description: "Swiss QR, IBAN dhe mënyrat e pagesës.", href: "/#anetaresia", type: "Pagesë" },
-  { title: "Propozo projekt", description: "Dërgo një ide për Raincën për shqyrtim nga Shoqata.", href: "/propozo-projekt", type: "Formular" }
+  { title: "Propozo projekt", description: "Dërgo një ide për Raincën për shqyrtim nga Shoqata.", href: "/propozo-projekt", type: "Formular" },
+  { title: "Raporto problem", description: "Raporto ndriçimin, mbeturinat, rrugët ose mirëmbajtjen në Raincë.", href: "/raporto-problem", type: "Formular" }
 ];
 
 function normalized(value: string) {

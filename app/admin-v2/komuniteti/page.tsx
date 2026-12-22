@@ -17,7 +17,7 @@ export default async function CommunityAdmin({ searchParams }: { searchParams: P
   const [proposals, initiatives, history] = await Promise.all([getCommunityProposals(), getCommunityInitiatives(true), getCommunityHistory(true)]);
   const saved = params.proposalSaved || params.initiativeCreated || params.initiativeSaved || params.historyCreated || params.historySaved;
   return <main className="admin-v2"><div className="shell">
-    <div className="admin-v2-topbar"><div><span className="eyebrow">ADMIN · SHOQATA RAINCA</span><h1>Komuniteti & historiku</h1></div><div className="admin-v2-actions"><Link href="/admin-v2">Pagesat</Link><Link href="/admin-v2/antaret">Anëtarët</Link><Link href="/admin-v2/permbajtja">Përmbajtja</Link><Link href="/admin-v2/transparenca">Transparenca</Link><Link href="/admin-v2/galeria">Galeria</Link><form action={logoutV2}><button type="submit">Dil</button></form></div></div>
+    <div className="admin-v2-topbar"><div><span className="eyebrow">ADMIN · SHOQATA RAINCA</span><h1>Komuniteti & historiku</h1></div><div className="admin-v2-actions"><Link href="/admin-v2">Pagesat</Link><Link href="/admin-v2/antaret">Anëtarët</Link><Link href="/admin-v2/permbajtja">Përmbajtja</Link><Link href="/admin-v2/transparenca">Transparenca</Link><Link href="/admin-v2/galeria">Galeria</Link><Link href="/admin-v2/raportime">Raportimet</Link><form action={logoutV2}><button type="submit">Dil</button></form></div></div>
     {saved && <div className="admin-v2-success">Ndryshimi u ruajt. Përmbajtja publike shfaqet vetëm kur aktivizohet “Publiko”.</div>}
     {params.error && <div className="admin-v2-alert">Kontrollo të dhënat ({String(params.error)}).</div>}
 

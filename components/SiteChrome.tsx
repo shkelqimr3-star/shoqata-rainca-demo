@@ -101,6 +101,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
             <Link href="/propozo-projekt"><small>08</small>Propozo projekt</Link>
             <Link href="/dokumentet"><small>09</small>Dokumentet</Link>
             <Link href="/portali"><small>10</small>Portali i anëtarëve</Link>
+            <Link href="/raporto-problem"><small>11</small>Raporto problem</Link>
           </nav>
           <div className="mobile-menu-foot"><span>Raincë · Zürich</span><a href="mailto:info@shoqata-rainca.ch">info@shoqata-rainca.ch</a></div>
         </div>
@@ -110,7 +111,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
         <div className="premium-footer-main">
           <div className="premium-footer-brand"><Brand /><p>Një urë e përhershme mes Raincës dhe diasporës.</p></div>
           <div><small>Eksploro</small><Link href="/rreth-shoqates">Historiku</Link><Link href="/projektet">Projektet</Link><Link href="/transparenca">Transparenca</Link><Link href="/galeria">Galeria</Link></div>
-          <div><small>Përfshihu</small><Link href="/#anetaresia">Anëtarësia · 100 CHF</Link><Link href="/portali">Portali i anëtarëve</Link><Link href="/diaspora">Diaspora</Link><Link href="/donacionet">Donacionet</Link><Link href="/propozo-projekt">Propozo projekt</Link><Link href="/eventet">Eventet</Link></div>
+          <div><small>Përfshihu</small><Link href="/#anetaresia">Anëtarësia · 100 CHF</Link><Link href="/portali">Portali i anëtarëve</Link><Link href="/diaspora">Diaspora</Link><Link href="/donacionet">Donacionet</Link><Link href="/propozo-projekt">Propozo projekt</Link><Link href="/raporto-problem">Raporto problem</Link><Link href="/eventet">Eventet</Link></div>
           <div><small>Kontakt</small><a href="mailto:info@shoqata-rainca.ch">info@shoqata-rainca.ch</a><a href="https://www.facebook.com/shoqatarainca" target="_blank" rel="noopener noreferrer">Facebook ↗</a><span>Zürich, Zvicër</span></div>
         </div>
         <div className="premium-footer-bottom"><span>© Shoqata Rainca</span><Link href="/admin-v2">Admin</Link></div>
