@@ -14,7 +14,7 @@ function CopyField({label,value,copyValue}:{label:string;value:string;copyValue?
 export default function PaymentMethods({bank,home=false,donationNote,germanyPaymentNote}:{bank:PaymentBank;home?:boolean;donationNote?:string|null;germanyPaymentNote?:string|null}) {
  const [mode,setMode]=useState<"membership"|"donation">(home?"membership":"donation");
  const membership=mode==="membership";
- return <article className="rainca-payment-card rainca-payment-combined">
+ return <article id={home ? "menyrat-e-pageses" : undefined} className="rainca-payment-card rainca-payment-combined">
    <div className="payment-combined-heading"><div><span className="payment-kicker">KONTRIBUO PËR RAINCËN</span><h3>Mënyrat e pagesës</h3></div><div className="payment-price">{membership?<>100 <em>CHF/vit</em></>:<em>Vullnetare</em>}</div></div>
    <div className="payment-mode-switch" role="group" aria-label="Qëllimi i pagesës">
      <button type="button" aria-pressed={membership} onClick={()=>setMode("membership")}>Anëtarësia <small>100 CHF</small></button>

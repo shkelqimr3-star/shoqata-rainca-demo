@@ -5,11 +5,15 @@ import type { MemberRecord, PaymentYear } from "@/data/member-records";
 
 import { membershipSummary, paymentAmount } from "@/lib/membership-years";
 
+const PAGE_SIZE = 24;
+type PaymentStatus = "all" | "paid" | "open" | "missing" | "zero";
+
 export default function MemberDirectoryV2({ members, years, currentYear }: { members: MemberRecord[]; years: PaymentYear[]; currentYear: PaymentYear }) {
   const [query, setQuery] = useState("");
   const [year, setYear] = useState<PaymentYear | "all">(currentYear);
-  const [status, setStatus] = useState<"all" | "paid" | "open" | "missing" | "zero">("all");
+  const [status, setStatus] = useState<PaymentStatus>("all");
   const [neighborhood, setNeighborhood] = useState("all");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const neighborhoods = useMemo(
     () =>
@@ -52,8 +56,9 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
         <label className="member-search">
           <span>Kërko</span>
           <input
+            type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => { setQuery(event.target.value); setVisibleCount(PAGE_SIZE); }}
             placeholder="Emri, mbiemri ose lagjja…"
           />
         </label>
@@ -62,7 +67,7 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
           <span>Viti</span>
           <select
             value={year}
-            onChange={(event) => setYear(event.target.value as PaymentYear | "all")}
+            onChange={(event) => { setYear(event.target.value as PaymentYear | "all"); setVisibleCount(PAGE_SIZE); }}
           >
             <option value="all">Të gjitha</option>
             {[...years].reverse().map((item) => (
@@ -78,7 +83,7 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
             <span>Lagjja</span>
             <select
               value={neighborhood}
-              onChange={(event) => setNeighborhood(event.target.value)}
+              onChange={(event) => { setNeighborhood(event.target.value); setVisibleCount(PAGE_SIZE); }}
             >
               <option value="all">Të gjitha</option>
               {neighborhoods.map((item) => (
@@ -94,9 +99,7 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
           <span>Statusi</span>
           <select
             value={status}
-            onChange={(event) =>
-              setStatus(event.target.value as "all" | "paid" | "open" | "missing" | "zero")
-            }
+            onChange={(event) => { setStatus(event.target.value as PaymentStatus); setVisibleCount(PAGE_SIZE); }}
             disabled={year === "all"}
           >
             <option value="all">Të gjithë</option>
@@ -108,7 +111,7 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
         </label>
       </div>
 
-      <div className="member-meta">
+      <div className="member-meta" aria-live="polite">
         <span>
           <strong>{filtered.length}</strong> rezultate
         </span>
@@ -120,26 +123,26 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
       </div>
 
       {selectedSummary && <div className="member-meta" aria-live="polite"><span><strong>{selectedSummary.year}:</strong> {selectedSummary.paid} me pagesë · {members.length - selectedSummary.recorded} pa regjistrim</span><span>{selectedSummary.amountCHF === null ? "Ende pa shuma të regjistruara" : new Intl.NumberFormat("de-CH").format(selectedSummary.amountCHF) + " CHF të regjistruara"}</span></div>}
-      <div className="member-table-wrap">
-        <table className="member-table">
-          <thead>
-            <tr>
-              <th>Nr.</th>
-              <th>Anëtari</th>
-              <th>Lagjja</th>
-              {years.map(paymentYear => <th key={paymentYear}>{paymentYear}</th>)}
+      {filtered.length === 0 ? <p className="member-empty">Nuk u gjet asnjë anëtar me këta filtra.</p> : <div className="member-table-wrap">
+        <table className="member-table" aria-label="Anëtarësia sipas viteve" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Nr.</th>
+              <th scope="col" role="columnheader">Anëtari</th>
+              <th scope="col" role="columnheader">Lagjja</th>
+              {years.map(paymentYear => <th key={paymentYear} scope="col" role="columnheader">{paymentYear}</th>)}
             </tr>
           </thead>
-          <tbody>
-            {filtered.map((member) => (
-              <tr key={member.sourceIndex}>
-                <td className="member-no">{member.sourceNo}</td>
-                <td>
+          <tbody role="rowgroup">
+            {filtered.slice(0, visibleCount).map((member) => (
+              <tr key={member.sourceIndex} role="row">
+                <td role="cell" className="member-no">{member.sourceNo}</td>
+                <td role="cell" className="member-name">
                   <strong>
                     {member.firstName} {member.lastName}
                   </strong>
                 </td>
-                <td className="member-neighborhood">
+                <td role="cell" className="member-neighborhood">
                   {member.neighborhood || "—"}
                 </td>
                 {years.map(
@@ -147,7 +150,8 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
                     const amount = paymentAmount(member, paymentYear);
                     const isBlank = amount === null;
                     return (
-                      <td key={paymentYear}>
+                      <td key={paymentYear} role="cell" className="member-year" data-selected={year === paymentYear}>
+                        <span className="member-year-label" aria-hidden="true">{paymentYear}</span>
                         <span
                           className={
                             (amount ?? 0) > 0
@@ -170,7 +174,15 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
             ))}
           </tbody>
         </table>
-      </div>
+      </div>}
+      {filtered.length > visibleCount && (
+        <div className="member-more">
+          <span aria-live="polite">{visibleCount} nga {filtered.length} anëtarë</span>
+          <button type="button" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}>
+            Shfaq edhe {Math.min(PAGE_SIZE, filtered.length - visibleCount)}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

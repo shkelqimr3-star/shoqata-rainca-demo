@@ -15,9 +15,24 @@ const navigation = [
   { href: "/eventet", label: "Eventet" }
 ];
 
-function Brand() {
+const quickLinks = [
+  { href: "/", label: "Ballina", icon: "m3 11 9-8 9 8v9h-6v-6H9v6H3Z" },
+  { href: "/portali", label: "Portali", icon: "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" },
+  { href: "/#menyrat-e-pageses", label: "Pagesat", icon: "M3 5h18v14H3zM3 10h18M7 15h4" },
+  { href: "/raporto-problem", label: "Raporto", icon: "M5 22V3h14l-3 5 3 5H5" }
+];
+
+const mobileNavigation = [
+  ...navigation,
+  { href: "/propozo-projekt", label: "Propozo projekt" },
+  { href: "/dokumentet", label: "Dokumentet" },
+  { href: "/portali", label: "Portali i anëtarëve" },
+  { href: "/raporto-problem", label: "Raporto problem" }
+];
+
+function Brand({ onClick }: { onClick?: () => void }) {
   return (
-    <Link className="premium-brand" href="/" aria-label="Shoqata Rainca – Ballina">
+    <Link className="premium-brand" href="/" aria-label="Shoqata Rainca – Ballina" onClick={onClick}>
       <span className="premium-brand-mark" aria-hidden="true">
         <img src="/rainca-trees.svg" alt="" width={44} height={30} />
       </span>
@@ -31,12 +46,24 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const admin = pathname.startsWith("/admin");
 
   useEffect(() => {
     setMenuOpen(false);
     setSearchOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButton.current?.focus();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (admin) return;
@@ -59,53 +86,49 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     if (admin) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const hero = document.querySelector<HTMLElement>(".premium-home-media");
     const update = () => {
       header.current?.classList.toggle("is-scrolled", window.scrollY > 24);
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        const hero = document.querySelector<HTMLElement>(".premium-home-media");
-        hero?.style.setProperty("--hero-parallax", `${Math.min(70, window.scrollY * .12)}px`);
-      }
+      if (hero && !motion.matches) hero.style.setProperty("--hero-parallax", `${Math.min(70, window.scrollY * .12)}px`);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
-  }, [admin]);
+  }, [pathname, admin]);
 
   if (admin) return children;
 
   return (
     <>
       <a className="skip-link" href="#permbajtja">Kalo te përmbajtja</a>
-      <header ref={header} className="premium-header">
+      <header ref={header} className="premium-header" data-menu-open={menuOpen}>
         <div className="premium-nav-shell">
-          <Brand />
+          <Brand onClick={() => setMenuOpen(false)} />
           <nav className="premium-desktop-nav" aria-label="Navigimi kryesor">
             {navigation.map((item) => (
               <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined}>{item.label}</Link>
             ))}
           </nav>
           <div className="premium-nav-actions">
-            <button className="icon-button" type="button" onClick={() => setSearchOpen(true)} aria-label="Kërko në faqe">
+            <button className="icon-button" type="button" onClick={() => { setMenuOpen(false); setSearchOpen(true); }} aria-label="Kërko në faqe">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
             </button>
-            <Link className="premium-portal-button" href="/portali">Portali</Link>
-            <Link className="nav-contribute" href="/#anetaresia">Kontribuo</Link>
-            <button className="menu-button" type="button" aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen((value) => !value)}>
+            <Link className="premium-portal-button" href="/portali" onClick={() => setMenuOpen(false)}>Portali</Link>
+            <Link className="nav-contribute" href="/#anetaresia" onClick={() => setMenuOpen(false)}>Kontribuo</Link>
+            <button ref={menuButton} className="menu-button" type="button" aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen((value) => !value)}>
               <span/><span/><span/><b>{menuOpen ? "Mbyll" : "Menu"}</b>
             </button>
           </div>
         </div>
-        <div id="mobile-menu" className={`premium-mobile-menu ${menuOpen ? "is-open" : ""}`} aria-hidden={!menuOpen}>
+        <div id="mobile-menu" className={`premium-mobile-menu ${menuOpen ? "is-open" : ""}`} inert={!menuOpen}>
           <nav aria-label="Navigimi në telefon">
-            {navigation.map((item, index) => <Link key={item.href} href={item.href}><small>{String(index + 1).padStart(2, "0")}</small>{item.label}</Link>)}
-            <Link href="/propozo-projekt"><small>08</small>Propozo projekt</Link>
-            <Link href="/dokumentet"><small>09</small>Dokumentet</Link>
-            <Link href="/portali"><small>10</small>Portali i anëtarëve</Link>
-            <Link href="/raporto-problem"><small>11</small>Raporto problem</Link>
+            {mobileNavigation.map((item) => <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} aria-current={pathname === item.href ? "page" : undefined}>{item.label}</Link>)}
           </nav>
           <div className="mobile-menu-foot"><span>Raincë · Zürich</span><a href="mailto:info@shoqata-rainca.ch">info@shoqata-rainca.ch</a></div>
         </div>
       </header>
+      {menuOpen && <div className="mobile-menu-scrim" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
       <div id="permbajtja">{children}</div>
       <footer className="premium-footer">
         <div className="premium-footer-main">
@@ -116,6 +139,14 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
         </div>
         <div className="premium-footer-bottom"><span>© Shoqata Rainca</span><Link href="/admin-v2">Admin</Link></div>
       </footer>
+      <nav className="mobile-quick-nav" aria-label="Veprimet e shpejta">
+        {quickLinks.map(({ href, label, icon }) => (
+          <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d={icon} /></svg>
+            <span>{label}</span>
+          </Link>
+        ))}
+      </nav>
       <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );

@@ -27,7 +27,8 @@ const visual:Record<string,{icon:string;color:string;label:string}> = {
 };
 // Leaflet 1.9.4 loaded only when the visitor opens the map. Integrity values from the official Leaflet install guide.
 type Layer = {remove:()=>void;addTo:(map:MapInstance)=>Layer;bindTooltip:(label:string,options?:object)=>Layer;on:(event:string,handler:()=>void)=>Layer;getElement:()=>HTMLElement|undefined;setZIndexOffset:(offset:number)=>Layer};
-type MapInstance={setView:(center:[number,number],zoom:number)=>MapInstance;fitBounds:(bounds:[number,number][],options:object)=>MapInstance;remove:()=>void;invalidateSize:()=>void;flyTo:(center:[number,number],zoom:number,options?:object)=>MapInstance;getZoom:()=>number;stop:()=>MapInstance};
+type MapGesture = {enable:()=>void;disable:()=>void};
+type MapInstance={setView:(center:[number,number],zoom:number)=>MapInstance;fitBounds:(bounds:[number,number][],options:object)=>MapInstance;remove:()=>void;invalidateSize:()=>void;flyTo:(center:[number,number],zoom:number,options?:object)=>MapInstance;getZoom:()=>number;stop:()=>MapInstance;dragging:MapGesture;touchZoom:MapGesture};
 type LeafletApi={map:(node:HTMLElement,options:object)=>MapInstance;tileLayer:(url:string,options:object)=>Layer;marker:(coordinates:[number,number],options:object)=>Layer;polyline:(coordinates:CoverageCoordinate[],options:object)=>Layer;divIcon:(options:object)=>unknown};
 const getLeaflet=()=> (window as Window & {L?:LeafletApi}).L;
 let leafletPromise:Promise<LeafletApi>|undefined;
@@ -55,6 +56,7 @@ export default function RaincaProjectMap({projects,year,category,includeFinancia
  const [selectedRoad,setSelectedRoad]=useState<string|null>(null);
  const coverageFocus=useRef(false);
  const [focusRequest,setFocusRequest]=useState(0);
+ const [mapRequested,setMapRequested]=useState(false);
  const [mapLoaded,setMapLoaded]=useState(false);
  const [selected,setSelected]=useState("fitness");
  const [basemap,setBasemap]=useState<"satellite"|"street">(satelliteKey?"satellite":"street");
@@ -92,14 +94,25 @@ export default function RaincaProjectMap({projects,year,category,includeFinancia
   coverageFocus.current=Boolean(id);setCoverageId(id);
  }
  function overview(){const m=mapRef.current;if(!m)return;const bounds=[...details.map(site=>[site.lat,site.lng] as CoverageCoordinate),...coverageBounds()];m.stop();if(bounds.length>1)m.fitBounds(bounds,{padding:[46,46],maxZoom:17});else if(bounds.length===1)m.setView(bounds[0],17);else m.setView([42.3789,21.6976],16);}
- function toggleFullscreen(){setFullscreen(value=>!value);}
+ function toggleFullscreen(){setMapRequested(true);setFullscreen(value=>!value);}
  useEffect(()=>{
+  if(mapRequested||!host.current)return;
+  if(!("IntersectionObserver" in window)){setMapRequested(true);return;}
+  const observer=new IntersectionObserver(entries=>{
+   if(entries.some(entry=>entry.isIntersecting))setMapRequested(true);
+  },{rootMargin:"300px 0px"});
+  observer.observe(host.current);
+  return()=>observer.disconnect();
+ },[mapRequested]);
+ useEffect(()=>{
+  if(!mapRequested)return;
   let stopped=false;let map:MapInstance|undefined;let observer:ResizeObserver|undefined;
   const visible=allSites.filter(s=>visibleKey.split(",").includes(s.id));
   setStatus("loading");setMapLoaded(false);markers.current={};
   loadLeaflet().then(L=>{
    if(stopped||!host.current)return;
-   map=L.map(host.current,{scrollWheelZoom:false,attributionControl:true,maxZoom:19,minZoom:13}).setView([42.3789,21.6976],16);
+   const touch=window.matchMedia("(pointer: coarse)").matches;
+   map=L.map(host.current,{scrollWheelZoom:false,dragging:!touch,touchZoom:!touch,attributionControl:true,maxZoom:19,minZoom:13}).setView([42.3789,21.6976],16);
    mapRef.current=map;
    if(basemap==="satellite"&&satelliteKey){
     L.tileLayer("https://api.maptiler.com/maps/satellite-v4/{z}/{x}/{y}.png?key="+encodeURIComponent(satelliteKey),{tileSize:512,zoomOffset:-1,maxZoom:19,crossOrigin:true,detectRetina:true,attribution:'<a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">© MapTiler</a> · <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">Imagery providers</a>'}).on("tileerror",()=>{if(!stopped){setSatelliteError(true);setBasemap("street");}}).addTo(map);
@@ -136,7 +149,14 @@ export default function RaincaProjectMap({projects,year,category,includeFinancia
    setStatus("ready");setMapLoaded(true);
   }).catch(()=>{if(!stopped)setStatus("error");});
   return()=>{stopped=true;observer?.disconnect();map?.remove();mapRef.current=null;markers.current={};};
- },[visibleKey,photoKey,basemap,coverageKey]);
+ },[mapRequested,visibleKey,photoKey,basemap,coverageKey]);
+ useEffect(()=>{
+  const map=mapRef.current;
+  if(!mapLoaded||!map||!window.matchMedia("(pointer: coarse)").matches)return;
+  for(const gesture of [map.dragging,map.touchZoom]){
+   if(fullscreen)gesture.enable();else gesture.disable();
+  }
+ },[fullscreen,mapLoaded]);
  useEffect(()=>{
   const timer=window.setTimeout(()=>mapRef.current?.invalidateSize(),80);
   if(!fullscreen)return()=>window.clearTimeout(timer);
@@ -154,7 +174,8 @@ export default function RaincaProjectMap({projects,year,category,includeFinancia
   <div className="rainca-map-metrics"><div><strong>{details.length}</strong><small>Vendndodhje</small></div><div><strong>{count}</strong><small>Kontribute në pika</small></div><div><strong>{coverages.length}</strong><small>Lloje punimesh përgjatë rrugëve</small></div></div>
   <div className="rainca-map-tools"><div className="rainca-basemap-switch" role="group" aria-label="Pamja e hartës">{satelliteKey&&<button type="button" aria-pressed={basemap==="satellite"} onClick={()=>{setSatelliteError(false);setBasemap("satellite");}}>Satelit HD</button>}<button type="button" aria-pressed={basemap==="street"} onClick={()=>setBasemap("street")}>Rrugët</button></div><button type="button" onClick={overview} disabled={!mapLoaded}>⌖ E gjithë harta</button><button type="button" onClick={toggleFullscreen}>{fullscreen?"Mbyll ekranin e plotë":"⛶ Ekran i plotë"}</button></div>
   {coverages.length>0&&<div className="rainca-coverage-controls"><strong>Shtresat e punimeve</strong><div role="group" aria-label="Shtresat e punimeve"><button type="button" aria-pressed={!activeCoverage} onClick={()=>chooseCoverage(null)}>Vetëm pikat</button>{coverages.map(item=><button type="button" key={item.id} aria-pressed={activeCoverage?.id===item.id} onClick={()=>chooseCoverage(item.id)}><i aria-hidden="true" style={{background:item.color}}/>{item.title}</button>)}</div><small>Aktivizo një shtresë për ta parë rrjedhën ose rrugët e lidhura me projektet.</small></div>}
-  <div className="rainca-map-frame"><div ref={host} className="rainca-map-canvas" aria-label="Harta interaktive e Raincës"/>{basemap==="satellite"&&satelliteKey&&<a href="https://www.maptiler.com/" target="_blank" rel="noopener noreferrer" aria-label="MapTiler" style={{position:"absolute",bottom:12,left:10,zIndex:1}}><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler" width={90} style={{display:"block",maxWidth:"90px",background:"#ffffffd9",padding:3,borderRadius:4}}/></a>}{status!=="ready"&&<div className="rainca-map-message" role="status">{status==="loading"?"Duke hapur hartën…":"Harta nuk u ngarkua. Vendndodhjet mund të zgjidhen më poshtë."}</div>}</div>
+  <p className="rainca-map-touch-hint">Hape në ekran të plotë për ta lëvizur dhe zmadhuar me gishta.</p>
+  <div className="rainca-map-frame"><div ref={host} className="rainca-map-canvas" aria-label="Harta interaktive e Raincës"/>{mapRequested&&basemap==="satellite"&&satelliteKey&&<a href="https://www.maptiler.com/" target="_blank" rel="noopener noreferrer" aria-label="MapTiler" style={{position:"absolute",bottom:12,left:10,zIndex:1}}><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler" width={90} style={{display:"block",maxWidth:"90px",background:"#ffffffd9",padding:3,borderRadius:4}}/></a>}{status!=="ready"&&<div className="rainca-map-message" role={mapRequested?"status":undefined}>{!mapRequested?"Harta interaktive e Raincës":status==="loading"?"Duke hapur hartën…":"Harta nuk u ngarkua. Vendndodhjet mund të zgjidhen më poshtë."}</div>}</div>
   <p className="rainca-map-imagery-note">{satelliteError?"Pamja satelitore nuk u ngarkua; është hapur harta e rrugëve.":basemap==="satellite"?"Pamje satelitore · MapTiler.":"Harta reale e rrugëve · OpenStreetMap."} <a href="https://www.google.com/maps?q=42.3789,21.6976&t=k&z=17" target="_blank" rel="noopener noreferrer">Pamje satelitore në Google Maps ↗</a>{activeCoverage?.id==="river"&&<> · Rrjedha: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></>}</p>
   <div className="rainca-map-content">
    <p className="rainca-map-instruction">Kliko mbi një pikë, vijë ose kartë për të parë kontributet.</p>
