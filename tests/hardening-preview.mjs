@@ -31,6 +31,7 @@ test("synthetic fixture only: roster, published files and public writes", { skip
   const search = await route("/api/search?q=Dokument+Sintetik");
   const result = await search.json();
   assert.equal(search.status, 200);
+  assert.match(search.headers.get("cache-control"), /no-store/);
   assert.ok(result.results.some(item => item.title === "Dokument Sintetik Publik"));
   assert.ok(result.results.every(item => item.title !== "Dokument Sintetik Privat"));
 

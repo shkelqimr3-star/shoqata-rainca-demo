@@ -12,7 +12,7 @@ const references = [
   ["v2_events", "image_url", "published"],
   ["v2_initiatives", "image_url", "published"],
   ["v2_history", "source_url", "published"],
-  ["v2_settings", "qr_url", "true"],
+  ["v2_settings", "qr_url", "id = 'main'"],
   ['"FinancialReport"', '"pdfUrl"', '"isPublished"'],
   ['"Project"', '"imageUrl"', '"isPublished"'],
   ['"Event"', '"imageUrl"', '"isPublished"'],
