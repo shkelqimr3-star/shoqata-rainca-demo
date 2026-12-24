@@ -52,8 +52,8 @@ export default async function Home() {
             <div className="premium-home-actions"><Link href="/projektet">Eksploro projektet <span>↗</span></Link><Link href="/behu-anetar">Bëhu anëtar</Link></div>
           </div>
           <div className="premium-hero-stats" data-reveal>
-            <article><strong><CountUp value={members.length}/></strong><span>Anëtarë në listën aktuale</span></article>
-            <article><strong><CountUp value={latest.paid}/></strong><span>Me pagesë të regjistruar · {calendar.currentYear}</span></article>
+            <article><strong>{memberData.databaseMode ? <CountUp value={members.length}/> : "—"}</strong><span>Anëtarë në listën aktuale</span></article>
+            <article><strong>{memberData.databaseMode ? <CountUp value={latest.paid}/> : "—"}</strong><span>Me pagesë të regjistruar · {calendar.currentYear}</span></article>
             <article><strong><CountUp value={100} suffix=" CHF"/></strong><span>Anëtarësia standarde vjetore</span></article>
           </div>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import ResponsivePhoto from "@/components/ResponsivePhoto";
 import { useState } from "react";
 import type { PublicGalleryComparison } from "@/lib/gallery-comparisons";
 
@@ -19,8 +20,8 @@ export default function GalleryPhotoComparison({ pair }: { pair: PublicGalleryCo
     </header>
     <figure>
       <div className="photo-comparison-stage" style={{ "--comparison-position": `${position}%` } as React.CSSProperties}>
-        <img className="photo-comparison-after" src={pair.afterUrl} alt={`${pair.title} pas punimeve`} loading="lazy" decoding="async" />
-        <img className="photo-comparison-before" src={pair.beforeUrl} alt={`${pair.title} para punimeve`} loading="lazy" decoding="async" />
+        <ResponsivePhoto className="photo-comparison-after" src={pair.afterUrl} alt={`${pair.title} pas punimeve`} sizes="(max-width: 700px) 92vw, 560px" />
+        <ResponsivePhoto className="photo-comparison-before" src={pair.beforeUrl} alt={`${pair.title} para punimeve`} sizes="(max-width: 700px) 92vw, 560px" />
         <span className="photo-comparison-tag photo-comparison-tag-before" aria-hidden="true">Para</span>
         <span className="photo-comparison-tag photo-comparison-tag-after" aria-hidden="true">Pas</span>
         <span className="photo-comparison-divider" aria-hidden="true" />

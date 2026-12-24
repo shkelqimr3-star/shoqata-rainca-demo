@@ -1,3 +1,5 @@
+import { takeAdminLoginSlot, trustedFormOrigin, boundedForm } from "@/lib/request-protection";
+import { databaseUrl } from "@/lib/runtime-config";
 import { NextResponse } from "next/server";
 import { checkPassword, clearAdminSession, isAdmin, setAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -86,14 +88,15 @@ async function guard(request: Request) {
 
 export async function POST(request: Request, { params }: { params: Promise<{ action: string }> }) {
   const { action } = await params;
-  const formData = await request.formData();
-
+  if (!trustedFormOrigin(request)) return new NextResponse(null, { status: 403 });
   if (action === "login") {
-    if (checkPassword(text(formData, "password"))) {
-      await setAdminSession();
+    const form = await boundedForm(request, 4096);
+    const limit = form && form !== "large" ? await takeAdminLoginSlot(request.headers) : "invalid";
+    if (limit === "ok" && form && form !== "large" && checkPassword(text(form, "password")) && await setAdminSession()) {
       return back(request);
     }
-    return NextResponse.redirect(new URL("/admin?error=1", request.url), 303);
+    const error = limit === "limited" ? "rate" : limit === "unavailable" ? "unavailable" : "1";
+    return NextResponse.redirect(new URL(`/admin?error=${error}`, request.url), 303);
   }
 
   if (action === "logout") {
@@ -103,7 +106,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
 
   const denied = await guard(request);
   if (denied) return denied;
-  if (!process.env.DATABASE_URL) return back(request);
+  if (!databaseUrl) return back(request);
+  const formData = await request.formData();
 
   if (action === "settings") {
     const pdf = await fileBytes(formData, "statutePdf");
@@ -224,8 +228,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
   }
 
   if (action === "application") {
-    await prisma.membershipApplication.update({
-      where: { id: text(formData, "id") },
+    await prisma.membershipApplication.updateMany({
+      where: { id: text(formData, "id"), memberSourceIndex: null },
       data: {
         status: text(formData, "status") as "NEW" | "REVIEWING" | "APPROVED" | "DECLINED"
       }

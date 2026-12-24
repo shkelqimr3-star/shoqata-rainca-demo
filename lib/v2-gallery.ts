@@ -1,3 +1,5 @@
+import { warmDatabaseInitialization } from "@/lib/database-init";
+import { databaseUrl } from "@/lib/runtime-config";
 import { prisma } from "@/lib/prisma";
 
 export type V2GalleryItem = {
@@ -16,8 +18,8 @@ export type V2GalleryItem = {
   updatedAt: Date;
 };
 
-export async function ensureV2GalleryTable() {
-  if (!process.env.DATABASE_URL) return false;
+export const ensureV2GalleryTable = warmDatabaseInitialization(async () => {
+  if (!databaseUrl) return false;
 
   await prisma.$executeRawUnsafe(`
     create table if not exists v2_gallery (
@@ -38,7 +40,7 @@ export async function ensureV2GalleryTable() {
   await prisma.$executeRawUnsafe(`alter table v2_gallery add column if not exists taken_date date`);
 
   return true;
-}
+});
 
 export async function getV2Gallery(includeUnpublished = false) {
   const ready = await ensureV2GalleryTable();

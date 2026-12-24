@@ -23,7 +23,7 @@ export function paymentAmount(member: Pick<MemberRecord, "payments" | "blankYear
   const amount = member.payments[year];
   return typeof amount === "number" && Number.isFinite(amount) ? amount : null;
 }
-export function membershipSummary(members: MemberRecord[], year: PaymentYear) {
+export function membershipSummary(members: Pick<MemberRecord, "payments" | "blankYears">[], year: PaymentYear) {
   let recorded = 0, paid = 0, total = 0;
   for (const member of members) {
     const amount = paymentAmount(member, year);

@@ -21,6 +21,7 @@ export default async function AdminMembersPage({ searchParams }: { searchParams:
           <div><span className="eyebrow">ADMIN · SHOQATA RAINCA</span><h1>Anëtarët</h1></div>
           <div className="admin-v2-actions">
             <Link href="/admin-v2">Pagesat</Link>
+            <Link href="/admin-v2/kerkesat">Kërkesat</Link>
             <Link href="/admin-v2/portali">Portali</Link>
             <Link href="/admin-v2/permbajtja">Përmbajtja</Link>
             <Link href="/admin-v2/komuniteti">Komuniteti</Link>
@@ -30,14 +31,15 @@ export default async function AdminMembersPage({ searchParams }: { searchParams:
         </div>
 
         <div className="admin-v2-stats">
-          <article><span>Aktivë</span><strong>{active}</strong><small>shfaqen publikisht</small></article>
+          <article><span>Aktivë</span><strong>{active}</strong><small>{members.filter(m => !m.archived && m.isPublic).length} në listën publike</small></article>
           <article><span>Me lagje</span><strong>{withNeighborhood}</strong><small>të verifikuar</small></article>
           <article><span>Databaza</span><strong className={databaseMode ? "db-ok" : "db-off"}>{databaseMode ? "LIVE" : "OFF"}</strong><small>ruajtje reale</small></article>
         </div>
 
         {params.created === "1" && <div className="admin-v2-success">Anëtari i ri u shtua.</div>}
         {params.saved === "1" && <div className="admin-v2-success">Të dhënat e anëtarit u ruajtën.</div>}
-        {params.error && <div className="admin-v2-alert">Ndryshimi nuk u ruajt ({String(params.error)}).</div>}
+        {params.error === "duplicate" && <div className="admin-v2-alert">Një anëtar me këtë emër ose numër ekziston tashmë. Kontrollo edhe arkivin.</div>}
+        {params.error && params.error !== "duplicate" && <div className="admin-v2-alert">Ndryshimi nuk u ruajt ({String(params.error)}).</div>}
 
         <AdminMembersManager members={members} databaseMode={databaseMode} years={calendar.adminYears} />
       </div>

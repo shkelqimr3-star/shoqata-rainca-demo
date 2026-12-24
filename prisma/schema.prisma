@@ -112,6 +112,7 @@ model MembershipApplication {
   country   String?
   message   String?
   status    ApplicationStatus @default(NEW)
+  memberSourceIndex String?
   createdAt DateTime          @default(now())
   updatedAt DateTime          @updatedAt
 }
@@ -154,4 +155,30 @@ model GalleryItem {
   isPublished Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model V2MemberSnapshot {
+  sourceIndex BigInt  @id
+  sourceNo    Int     @unique
+  firstName   String
+  lastName    String
+  payments    Json
+  isPublic    Boolean @default(false)
+}
+
+model AdminSession {
+  tokenHash   String   @id
+  panel       String
+  passwordTag String
+  expiresAt   DateTime
+
+  @@index([expiresAt])
+}
+
+model RequestLimit {
+  key       String   @id
+  hits      Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
 }

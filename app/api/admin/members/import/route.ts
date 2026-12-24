@@ -1,3 +1,4 @@
+import { databaseUrl } from "@/lib/runtime-config";
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -75,7 +76,7 @@ function validateRows(rows: ImportRow[]) {
 
 export async function POST(request: Request) {
   if (!(await isAdmin())) return new NextResponse("Unauthorized", { status: 401 });
-  if (!process.env.DATABASE_URL) return new NextResponse("Database not configured", { status: 500 });
+  if (!databaseUrl) return new NextResponse("Database not configured", { status: 500 });
 
   const body = (await request.json()) as { rows?: ImportRow[] };
   const rows = Array.isArray(body.rows) ? body.rows : [];

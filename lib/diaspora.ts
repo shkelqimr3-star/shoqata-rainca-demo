@@ -1,3 +1,4 @@
+import { databaseUrl } from "@/lib/runtime-config";
 import { prisma } from "@/lib/prisma";
 import { getV2Members } from "@/lib/v2-members";
 import { memberBinding } from "@/lib/portal-crypto";
@@ -17,7 +18,7 @@ export async function initializeDiaspora() {
   return true;
 }
 async function tableExists() {
-  if(!process.env.DATABASE_URL) return false;
+  if(!databaseUrl) return false;
   const rows=await prisma.$queryRaw<{exists:boolean}[]>`select to_regclass('v2_diaspora_locations') is not null as exists`;
   return Boolean(rows[0]?.exists);
 }

@@ -1,37 +1,42 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { boundedForm, formText, requestAddress, takeRequestSlot, trustedFormOrigin } from "@/lib/request-protection";
 
 export const dynamic = "force-dynamic";
 
-function text(formData: FormData, key: string) {
-  return String(formData.get(key) || "").trim();
-}
-
 export async function POST(request: Request) {
-  const formData = await request.formData();
-  const fullName = text(formData, "fullName");
-  const email = text(formData, "email");
+  const back = (query: string) => NextResponse.redirect(new URL(`/behu-anetar?${query}`, request.url), 303);
+  if (!trustedFormOrigin(request)) return new NextResponse(null, { status: 403 });
+  const form = await boundedForm(request, 16_384);
+  if (!form || form === "large") return back("gabim=1");
+  if (formText(form, "website")) return back("saved=1");
 
-  if (!fullName || fullName.length > 120 || email.length > 160 || !/^\S+@\S+\.\S+$/.test(email)) {
-    return NextResponse.redirect(new URL("/behu-anetar?gabim=1", request.url), 303);
+  const fullName = formText(form, "fullName");
+  const email = formText(form, "email").toLowerCase();
+  if (!fullName || fullName.length > 120 || email.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return back("gabim=1");
   }
-  if (!process.env.DATABASE_URL) {
-    return NextResponse.redirect(new URL("/behu-anetar?gabim=1", request.url), 303);
-  }
+
+  const slot = await takeRequestSlot("application", requestAddress(request.headers), 8, 15);
+  if (slot !== "ok") return back(slot === "limited" ? "gabim=rate" : "gabim=1");
   try {
-    await prisma.membershipApplication.create({
-      data: {
-        fullName,
-        email,
-        phone: text(formData, "phone").slice(0, 60),
-        city: text(formData, "city").slice(0, 120),
-        country: text(formData, "country").slice(0, 120),
-        message: text(formData, "message").slice(0, 2000)
-      }
+    await prisma.$transaction(async tx => {
+      await tx.$queryRaw`select pg_advisory_xact_lock(hashtextextended(${`rainca-application:${email}`}, 0))::text`;
+      const [existing] = await tx.$queryRaw<{ id: string }[]>`
+        select id from "MembershipApplication" where lower(btrim(email)) = ${email}
+          and status in ('NEW','REVIEWING','APPROVED') limit 1
+      `;
+      if (existing) return;
+      await tx.membershipApplication.create({ data: {
+        fullName, email,
+        phone: formText(form, "phone").slice(0, 60) || null,
+        city: formText(form, "city").slice(0, 120) || null,
+        country: formText(form, "country").slice(0, 120) || null,
+        message: formText(form, "message").slice(0, 2000) || null
+      } });
     });
+    return back("saved=1");
   } catch {
-    return NextResponse.redirect(new URL("/behu-anetar?gabim=1", request.url), 303);
+    return back("gabim=1");
   }
-
-  return NextResponse.redirect(new URL("/behu-anetar?saved=1", request.url), 303);
 }

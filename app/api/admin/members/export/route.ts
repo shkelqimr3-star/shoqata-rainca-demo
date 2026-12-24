@@ -1,3 +1,4 @@
+import { databaseUrl } from "@/lib/runtime-config";
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -34,7 +35,7 @@ function money(value: unknown) {
 
 export async function GET() {
   if (!(await isAdmin())) return new NextResponse("Unauthorized", { status: 401 });
-  if (!process.env.DATABASE_URL) return new NextResponse("Database not configured", { status: 500 });
+  if (!databaseUrl) return new NextResponse("Database not configured", { status: 500 });
 
   const members = await prisma.member.findMany({ orderBy: [{ year: "desc" }, { surname: "asc" }, { name: "asc" }] });
   const rows = members.map((member) => [

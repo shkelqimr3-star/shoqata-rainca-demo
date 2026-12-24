@@ -5,7 +5,7 @@ import type { MemberRecord, PaymentYear } from "@/data/member-records";
 import { paymentAmount } from "@/lib/membership-years";
 import { createV2Member, deleteV2Member, updateV2MemberProfile } from "@/app/admin-v2/actions";
 
-export default function AdminMembersManager({ members, databaseMode, years }: { members: MemberRecord[]; databaseMode: boolean; years: PaymentYear[] }) {
+export default function AdminMembersManager({ members, databaseMode, years }: { members: (MemberRecord & { isPublic: boolean })[]; databaseMode: boolean; years: PaymentYear[] }) {
   const [query, setQuery] = useState("");
   const [visibility, setVisibility] = useState<"active"|"archived"|"all">("active");
 
@@ -71,6 +71,7 @@ export default function AdminMembersManager({ members, databaseMode, years }: { 
                 <label><span>Lagjja / mahalla</span><input name="neighborhood" defaultValue={member.neighborhood || ""} /></label>
                 <label><span>Statusi</span><select name="status" defaultValue={member.archived ? "ARCHIVED" : "APPROVED"}><option value="APPROVED">Aktiv</option><option value="ARCHIVED">Arkivuar</option></select></label>
                 <button type="submit" disabled={!databaseMode}>Ruaj ndryshimet</button>
+                <label className="proposal-consent"><input type="checkbox" name="isPublic" defaultChecked={member.isPublic} /><span>Autorizuar për listën publike</span></label>
               </form>
             </details>
           ))}

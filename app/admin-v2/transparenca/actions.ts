@@ -1,4 +1,5 @@
 "use server";
+import { databaseUrl } from "@/lib/runtime-config";
 
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
@@ -9,7 +10,7 @@ import { isV2Admin } from "@/lib/v2-auth";
 
 async function guard() {
   if (!(await isV2Admin())) redirect("/admin-v2");
-  if (!process.env.DATABASE_URL) redirect("/admin-v2/transparenca?error=database");
+  if (!databaseUrl) redirect("/admin-v2/transparenca?error=database");
   await ensureV2TransparencyTables();
 }
 

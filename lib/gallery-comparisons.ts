@@ -1,3 +1,4 @@
+import { databaseUrl } from "@/lib/runtime-config";
 import { prisma } from "@/lib/prisma";
 import { comparisonImageUrl } from "@/lib/gallery-comparison-validation";
 
@@ -22,7 +23,7 @@ export type PublicGalleryComparison = {
 };
 
 export async function initializeGalleryComparisons() {
-  if (!process.env.DATABASE_URL) return false;
+  if (!databaseUrl) return false;
   await prisma.$transaction(async (tx) => {
     await tx.$queryRaw`select pg_advisory_xact_lock(183761032)::text`;
     await tx.$executeRaw`
@@ -49,7 +50,7 @@ export async function initializeGalleryComparisons() {
 }
 
 async function comparisonTableExists() {
-  if (!process.env.DATABASE_URL) return false;
+  if (!databaseUrl) return false;
   const [row] = await prisma.$queryRaw<{ exists: boolean }[]>`
     select to_regclass('v2_gallery_comparisons') is not null as exists
   `;

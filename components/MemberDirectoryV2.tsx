@@ -1,40 +1,26 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { MemberRecord, PaymentYear } from "@/data/member-records";
+import type { PublicDirectoryMember, PaymentYear } from "@/data/member-records";
 
 import { membershipSummary, paymentAmount } from "@/lib/membership-years";
 
 const PAGE_SIZE = 24;
 type PaymentStatus = "all" | "paid" | "open" | "missing" | "zero";
 
-export default function MemberDirectoryV2({ members, years, currentYear }: { members: MemberRecord[]; years: PaymentYear[]; currentYear: PaymentYear }) {
+export default function MemberDirectoryV2({ members, years, currentYear }: { members: PublicDirectoryMember[]; years: PaymentYear[]; currentYear: PaymentYear }) {
   const [query, setQuery] = useState("");
   const [year, setYear] = useState<PaymentYear | "all">(currentYear);
   const [status, setStatus] = useState<PaymentStatus>("all");
-  const [neighborhood, setNeighborhood] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-
-  const neighborhoods = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          members
-            .map((member) => member.neighborhood)
-            .filter((value): value is string => Boolean(value))
-        )
-      ).sort(),
-    [members]
-  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase("sq");
 
     return members.filter((member) => {
-      const searchable = `${member.firstName} ${member.lastName} ${member.neighborhood || ""}`.toLocaleLowerCase("sq");
+      const searchable = `${member.firstName} ${member.lastName}`.toLocaleLowerCase("sq");
 
       if (q && !searchable.includes(q)) return false;
-      if (neighborhood !== "all" && member.neighborhood !== neighborhood) return false;
 
       if (year !== "all" && status !== "all") {
         const amount = paymentAmount(member, year);
@@ -47,7 +33,7 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
 
       return true;
     });
-  }, [members, neighborhood, query, year, status]);
+  }, [members, query, year, status]);
 
   const selectedSummary = year === "all" ? null : membershipSummary(members, year);
   return (
@@ -59,7 +45,7 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
             type="search"
             value={query}
             onChange={(event) => { setQuery(event.target.value); setVisibleCount(PAGE_SIZE); }}
-            placeholder="Emri, mbiemri ose lagjja…"
+            placeholder="Emri ose mbiemri…"
           />
         </label>
 
@@ -78,24 +64,6 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
             ))}
           </select>
         </label>
-
-        {neighborhoods.length > 0 && (
-          <label>
-            <span id="member-filter-neighborhood">Lagjja</span>
-            <select
-              aria-labelledby="member-filter-neighborhood"
-              value={neighborhood}
-              onChange={(event) => { setNeighborhood(event.target.value); setVisibleCount(PAGE_SIZE); }}
-            >
-              <option value="all">Të gjitha</option>
-              {neighborhoods.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
 
         <label>
           <span id="member-filter-status">Statusi</span>
@@ -118,11 +86,6 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
         <span>
           <strong>{filtered.length}</strong> rezultate
         </span>
-        <span>
-          {neighborhoods.length
-            ? "Mund të filtrosh edhe sipas lagjes."
-            : "Lagjet / mahallat shtohen pasi të verifikohen."}
-        </span>
       </div>
 
       {selectedSummary && <div className="member-meta" aria-live="polite"><span><strong>{selectedSummary.year}:</strong> {selectedSummary.paid} me pagesë · {members.length - selectedSummary.recorded} pa regjistrim</span><span>{selectedSummary.amountCHF === null ? "Ende pa shuma të regjistruara" : new Intl.NumberFormat("de-CH").format(selectedSummary.amountCHF) + " CHF të regjistruara"}</span></div>}
@@ -132,21 +95,17 @@ export default function MemberDirectoryV2({ members, years, currentYear }: { mem
             <tr role="row">
               <th scope="col" role="columnheader">Nr.</th>
               <th scope="col" role="columnheader">Anëtari</th>
-              <th scope="col" role="columnheader">Lagjja</th>
               {years.map(paymentYear => <th key={paymentYear} scope="col" role="columnheader">{paymentYear}</th>)}
             </tr>
           </thead>
           <tbody role="rowgroup">
             {filtered.slice(0, visibleCount).map((member) => (
-              <tr key={member.sourceIndex} role="row">
+              <tr key={`${member.sourceNo}:${member.firstName}:${member.lastName}`} role="row">
                 <td role="cell" className="member-no">{member.sourceNo}</td>
                 <td role="cell" className="member-name">
                   <strong>
                     {member.firstName} {member.lastName}
                   </strong>
-                </td>
-                <td role="cell" className="member-neighborhood" data-empty={!member.neighborhood}>
-                  {member.neighborhood || "—"}
                 </td>
                 {years.map(
                   (paymentYear) => {
