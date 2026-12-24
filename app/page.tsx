@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import CountUp from "@/components/CountUp";
 import EventCountdown from "@/components/EventCountdown";
 import HomeImpactDashboard from "@/components/HomeImpactDashboard";
 import PaymentMethods from "@/components/PaymentMethods";
@@ -11,6 +10,7 @@ import { publicArchiveProjects } from "@/lib/public-project-archive";
 import { formatEventDate, formatEventTime, getV2Events, getV2Projects } from "@/lib/v2-content";
 import { getV2Members } from "@/lib/v2-members";
 import { membershipSummary } from "@/lib/membership-years";
+import { isPreview } from "@/lib/runtime-config";
 import { getV2TransparencySettings } from "@/lib/v2-transparency";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +26,7 @@ export default async function Home() {
   const calendar = memberData.calendar;
   const membership = calendar.publicYears.map(year => membershipSummary(members, year));
   const latest = membershipSummary(members, calendar.current);
+  const number = new Intl.NumberFormat("de-CH");
   const financeNumber = (source: unknown, key: string) => {
     const value = (source as Record<string, unknown>)[key];
     return typeof value === "number" ? value : null;
@@ -52,9 +53,9 @@ export default async function Home() {
             <div className="premium-home-actions"><Link href="/projektet">Eksploro projektet <span>↗</span></Link><Link href="/behu-anetar">Bëhu anëtar</Link></div>
           </div>
           <div className="premium-hero-stats" data-reveal>
-            <article><strong>{memberData.databaseMode ? <CountUp value={members.length}/> : "—"}</strong><span>Anëtarë në listën aktuale</span></article>
-            <article><strong>{memberData.databaseMode ? <CountUp value={latest.paid}/> : "—"}</strong><span>Me pagesë të regjistruar · {calendar.currentYear}</span></article>
-            <article><strong><CountUp value={100} suffix=" CHF"/></strong><span>Anëtarësia standarde vjetore</span></article>
+            <article><strong>{memberData.databaseMode ? number.format(members.length) : "—"}</strong><span>{isPreview ? "Profile testuese në listë" : "Anëtarë në listën aktuale"}</span></article>
+            <article><strong>{memberData.databaseMode ? number.format(latest.paid) : "—"}</strong><span>{isPreview ? "Me pagesë testuese" : "Me pagesë të regjistruar"} · {calendar.currentYear}</span></article>
+            <article><strong>100 CHF</strong><span>Anëtarësia standarde vjetore</span></article>
           </div>
         </div>
         <a className="hero-scroll-cue" href="#ndikimi"><span/>Zbulo më shumë</a>

@@ -7,9 +7,18 @@ const fixtureAvailable = base && new URL(base).hostname !== "shoqata-rainca-demo
 const route = (path, options) => fetch(new URL(path, base), { redirect: "manual", ...options });
 
 test("synthetic fixture only: roster, published files and public writes", { skip: !fixtureAvailable }, async () => {
+  const home = await route("/");
+  const homeHtml = (await home.text()).replace(/<!--.*?-->/g, "");
+  assert.equal(home.status, 200);
+  assert.match(homeHtml, /Shifrat e anëtarësisë përdorin të dhëna sintetike/);
+  assert.match(homeHtml, /<strong>100 CHF<\/strong>/);
+  assert.match(homeHtml, /<strong>[1-9]\d*<\/strong><span>Profile testuese në listë/);
+
   const membersResponse = await route("/antaret");
   const html = await membersResponse.text();
   assert.equal(membersResponse.status, 200);
+  assert.match(visibleHtml, /Profile testuese në listë/);
+  assert.doesNotMatch(visibleHtml, /07\.12\.2026/);
   const visibleHtml = html.replace(/<!--.*?-->/g, "");
   assert.ok(visibleHtml.includes("Prove Publike"), "Expected the authorized synthetic member");
   assert.ok(!/Arkivuar|Private|Prove Portal|Lagje E Brendshme/.test(visibleHtml), "Private roster fields must not appear in the response");

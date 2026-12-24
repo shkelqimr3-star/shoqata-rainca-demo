@@ -4,6 +4,7 @@ import "./premium.css";
 import "./portali/portal.css";
 import "./mobile.css";
 import SiteChrome from "@/components/SiteChrome";
+import { isPreview } from "@/lib/runtime-config";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://shoqata-rainca-demo.vercel.app"),
@@ -30,7 +31,10 @@ export const viewport = { width: "device-width", initialScale: 1, viewportFit: "
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="sq">
-      <body><SiteChrome>{children}</SiteChrome></body>
+      <body><SiteChrome>
+        {isPreview && <p className="preview-notice">Version testues · Shifrat e anëtarësisë përdorin të dhëna sintetike.</p>}
+        {children}
+      </SiteChrome></body>
     </html>
   );
 }

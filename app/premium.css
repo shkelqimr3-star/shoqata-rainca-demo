@@ -560,3 +560,13 @@ a { color: inherit; }
 /* Keep the year series readable as new membership years are added. */
 .impact-bars { overflow-x: auto; }
 .impact-bars button { flex-shrink: 0; }
+
+.preview-notice {
+  margin: 0;
+  padding: 10px 16px;
+  background: #f5e9c9;
+  color: #382d17;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
