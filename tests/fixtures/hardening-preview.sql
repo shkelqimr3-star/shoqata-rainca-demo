@@ -1,7 +1,8 @@
 -- Run only against the dedicated synthetic database after the snapshot import.
 INSERT INTO "Member" (id, name, surname, city, notes, status, "isPublic", "updatedAt") VALUES
   ('qa-archive', 'Prove', 'Arkivuar', 'Lagje E Brendshme', 'V2_PROFILE:102:2:BASE', 'ARCHIVED', false, now()),
-  ('qa-public-overlay', 'Prove', 'Publike', 'Lagje E Brendshme', 'V2_PROFILE:101:1:BASE', 'APPROVED', false, now())
+  ('qa-public-overlay', 'Prove', 'Publike', 'Lagje E Brendshme', 'V2_PROFILE:101:1:BASE', 'APPROVED', false, now()),
+  ('qa-legacy-member', 'Prove', 'RegjisterVjeter', null, 'legacy-test', 'APPROVED', false, now())
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO "FinancialReport" (id, year, title, income, expenses, categories, "pdfBytes", "isPublished", "updatedAt") VALUES

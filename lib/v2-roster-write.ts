@@ -21,6 +21,18 @@ export async function registerV2Member(tx: Prisma.TransactionClient, firstName: 
   if (members.some(member => normalizedMemberName(`${member.firstName} ${member.lastName}`) === normalized)) {
     return { error: "duplicate" } as const;
   }
+  // Legacy member rows can represent multiple payment years for one person.
+  // Reserve those existing identities for reconciliation instead of creating another profile.
+  const legacy = await tx.member.findMany({
+    where: { OR: [
+      { notes: null },
+      { NOT: [{ notes: { startsWith: "V2_PROFILE:" } }, { notes: { startsWith: "V2_OVERRIDE:" } }] }
+    ] },
+    select: { name: true, surname: true }
+  });
+  if (legacy.some(member => normalizedMemberName(`${member.name} ${member.surname}`) === normalized)) {
+    return { error: "legacy" } as const;
+  }
   const sourceNo = members.reduce((max, member) => Math.max(max, member.sourceNo), 0) + 1;
   let sourceIndex = Date.now();
   while (members.some(member => member.sourceIndex === sourceIndex)) sourceIndex += 1;

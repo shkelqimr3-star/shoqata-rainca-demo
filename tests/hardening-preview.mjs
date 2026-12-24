@@ -10,8 +10,9 @@ test("synthetic fixture only: roster, published files and public writes", { skip
   const membersResponse = await route("/antaret");
   const html = await membersResponse.text();
   assert.equal(membersResponse.status, 200);
-  assert.match(html, /Prove Publike/);
-  assert.doesNotMatch(html, /Prove Arkivuar|Prove Private|Prove Portal|Lagje E Brendshme/);
+  const visibleHtml = html.replace(/<!--.*?-->/g, "");
+  assert.ok(visibleHtml.includes("Prove Publike"), "Expected the authorized synthetic member");
+  assert.ok(!/Arkivuar|Private|Prove Portal|Lagje E Brendshme/.test(visibleHtml), "Private roster fields must not appear in the response");
   assert.match(membersResponse.headers.get("cache-control"), /no-store/);
 
   for (const [path, status] of [

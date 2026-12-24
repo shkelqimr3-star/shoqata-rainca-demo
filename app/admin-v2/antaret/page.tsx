@@ -39,7 +39,8 @@ export default async function AdminMembersPage({ searchParams }: { searchParams:
         {params.created === "1" && <div className="admin-v2-success">Anëtari i ri u shtua.</div>}
         {params.saved === "1" && <div className="admin-v2-success">Të dhënat e anëtarit u ruajtën.</div>}
         {params.error === "duplicate" && <div className="admin-v2-alert">Një anëtar me këtë emër ose numër ekziston tashmë. Kontrollo edhe arkivin.</div>}
-        {params.error && params.error !== "duplicate" && <div className="admin-v2-alert">Ndryshimi nuk u ruajt ({String(params.error)}).</div>}
+        {params.error === "legacy" && <div className="admin-v2-alert">Ky emër figuron në regjistrin e vjetër. Verifiko regjistrimin përpara se të vazhdosh.</div>}
+        {params.error && params.error !== "duplicate" && params.error !== "legacy" && <div className="admin-v2-alert">Ndryshimi nuk u ruajt ({String(params.error)}).</div>}
 
         <AdminMembersManager members={members} databaseMode={databaseMode} years={calendar.adminYears} />
       </div>

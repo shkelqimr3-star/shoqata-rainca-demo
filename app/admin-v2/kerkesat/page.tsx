@@ -12,6 +12,7 @@ export const dynamic = "force-dynamic";
 const statusLabels = { NEW: "E re", REVIEWING: "Në shqyrtim", APPROVED: "Miratuar", DECLINED: "Refuzuar" };
 const errors: Record<string, string> = {
   duplicate: "Ekziston një anëtar me këtë emër ose email. Kontrollo listën dhe arkivin para se të vazhdosh.",
+  legacy: "Ky emër figuron në regjistrin e vjetër. Verifiko dhe pajto regjistrimin përpara miratimit.",
   member: "Zgjidh një anëtar aktiv.",
   name: "Shkruaj emrin dhe mbiemrin.",
   database: "Ruajtja nuk është në dispozicion për momentin.",
