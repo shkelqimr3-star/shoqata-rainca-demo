@@ -1,10 +1,11 @@
+import { databaseUrl } from "@/lib/runtime-config";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  if (!process.env.DATABASE_URL) return new NextResponse("No database configured", { status: 404 });
+  if (!databaseUrl) return new NextResponse("No database configured", { status: 404 });
   const settings = await prisma.siteSettings.findFirst({ orderBy: { updatedAt: "desc" } });
   if (!settings) return new NextResponse("Not found", { status: 404 });
 

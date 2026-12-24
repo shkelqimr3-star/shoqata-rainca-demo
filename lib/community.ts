@@ -1,11 +1,13 @@
+import { warmDatabaseInitialization } from "@/lib/database-init";
+import { databaseUrl } from "@/lib/runtime-config";
 import { prisma } from "@/lib/prisma";
 
 export type CommunityInitiative = { id: string; title: string; summary: string; goalAmount: string; raisedAmount: string; currency: string; status: string; deadline: string | null; imageUrl: string | null; published: boolean; createdAt: Date; updatedAt: Date };
 export type CommunityProposal = { id: string; fullName: string; email: string; phone: string | null; title: string; description: string; category: string; location: string | null; status: string; createdAt: Date; updatedAt: Date };
 export type CommunityHistory = { id: string; year: number; title: string; description: string; status: string; sourceLabel: string; sourceUrl: string | null; published: boolean; createdAt: Date; updatedAt: Date };
 
-export async function ensureCommunityTables() {
-  if (!process.env.DATABASE_URL) return false;
+export const ensureCommunityTables = warmDatabaseInitialization(async () => {
+  if (!databaseUrl) return false;
   await prisma.$executeRawUnsafe(`create table if not exists v2_proposals (
     id text primary key, full_name text not null, email text not null, phone text,
     title text not null, description text not null, category text not null,
@@ -27,7 +29,7 @@ export async function ensureCommunityTables() {
     created_at timestamptz not null default now(), updated_at timestamptz not null default now()
   )`);
   return true;
-}
+});
 
 export async function getCommunityInitiatives(includeUnpublished = false) {
   if (!(await ensureCommunityTables())) return [] as CommunityInitiative[];

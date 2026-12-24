@@ -1,3 +1,4 @@
+import { databaseUrl } from "@/lib/runtime-config";
 import { demoData } from "@/lib/demo-data";
 import { prisma } from "@/lib/prisma";
 import type { CategoryValue, PublicData } from "@/lib/types";
@@ -5,7 +6,7 @@ import { existsSync } from "fs";
 import path from "path";
 
 function hasDatabase() {
-  return Boolean(process.env.DATABASE_URL);
+  return Boolean(databaseUrl);
 }
 
 function uploadedAsset(preferred: string, fallback: string) {
@@ -18,6 +19,7 @@ function demoWithUploadedAssets(): PublicData {
   const qrImageUrl = "/uploads/qr-payment.png";
   return {
     ...demoData,
+    members: [],
     settings: {
       ...demoData.settings,
       heroImageUrl,
@@ -64,7 +66,8 @@ export async function getPublicData(): Promise<PublicData> {
       prisma.membershipStatistic.findMany({ where: { isPublished: true }, orderBy: [{ sortOrder: "asc" }, { year: "asc" }] }),
       prisma.financialReport.findMany({ where: { isPublished: true }, orderBy: { year: "desc" } }),
       prisma.member.findMany({
-        where: { isPublic: true },
+        where: { isPublic: true, status: "APPROVED" },
+        select: { id: true, name: true, surname: true, year: true, status: true, amountPaid: true, currency: true, publicVisibleAmount: true },
         orderBy: [{ year: "desc" }, { surname: "asc" }, { name: "asc" }]
       }),
       prisma.boardMember.findMany({ where: { isPublished: true }, orderBy: [{ sortOrder: "asc" }, { fullName: "asc" }] }),
@@ -122,7 +125,7 @@ export async function getPublicData(): Promise<PublicData> {
         id: member.id,
         name: member.name,
         surname: member.surname,
-        country: member.country,
+        country: null,
         year: member.year,
         status: member.status,
         amount: member.publicVisibleAmount ? money(member.amountPaid) : null,

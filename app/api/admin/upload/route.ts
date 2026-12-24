@@ -1,3 +1,4 @@
+import { blobWriteToken } from "@/lib/runtime-config";
 import { randomBytes } from "crypto";
 import path from "path";
 import { put } from "@vercel/blob";
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
 
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!blobWriteToken) {
     return new NextResponse("Blob storage is not configured", { status: 500 });
   }
 
@@ -47,7 +48,7 @@ export async function POST(request: Request) {
   const blob = await put(`rainca/${fileName}`, file, {
     access: "public",
     contentType: file.type,
-    token: process.env.BLOB_READ_WRITE_TOKEN
+    token: blobWriteToken
   });
 
   return NextResponse.json({ url: blob.url });

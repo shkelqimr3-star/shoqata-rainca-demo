@@ -24,8 +24,10 @@ export default async function AdminV2Page({ searchParams }: { searchParams: Prom
           <p>Ky panel nuk shfaqet në menunë publike. Përdoret vetëm nga administratori i autorizuar.</p>
           {!v2AdminConfigured() && <div className="admin-v2-alert">Fjalëkalimi i adminit nuk është konfiguruar ende në Vercel.</div>}
           {params.error === "1" && <div className="admin-v2-alert">Fjalëkalimi nuk është i saktë.</div>}
+          {params.error === "rate" && <div role="alert" className="admin-v2-alert">Shumë tentativa. Provo pas 15 minutash.</div>}
+          {params.error === "unavailable" && <div role="alert" className="admin-v2-alert">Hyrja nuk është në dispozicion për momentin.</div>}
           <form action={loginV2}>
-            <label><span>Fjalëkalimi</span><input name="password" type="password" autoComplete="current-password" required /></label>
+            <label><span>Fjalëkalimi</span><input name="password" maxLength={1024} type="password" autoComplete="current-password" required /></label>
             <button type="submit" disabled={!v2AdminConfigured()}>Hyr në Admin</button>
           </form>
         </div>
@@ -48,6 +50,7 @@ export default async function AdminV2Page({ searchParams }: { searchParams: Prom
           </div>
           <div className="admin-v2-actions">
             <Link href="/admin-v2/antaret">Anëtarët</Link>
+            <Link href="/admin-v2/kerkesat">Kërkesat</Link>
             <Link href="/admin-v2/portali">Portali</Link>
             <Link href="/admin-v2/diaspora">Diaspora</Link>
             <Link href="/admin-v2/permbajtja">Përmbajtja</Link>

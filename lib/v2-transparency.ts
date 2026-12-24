@@ -1,3 +1,5 @@
+import { warmDatabaseInitialization } from "@/lib/database-init";
+import { databaseUrl } from "@/lib/runtime-config";
 import { prisma } from "@/lib/prisma";
 
 export type V2TransparencySettings = {
@@ -68,8 +70,8 @@ export type V2Donation = {
   createdAt: Date;
 };
 
-export async function ensureV2TransparencyTables() {
-  if (!process.env.DATABASE_URL) return false;
+export const ensureV2TransparencyTables = warmDatabaseInitialization(async () => {
+  if (!databaseUrl) return false;
 
   await prisma.$executeRawUnsafe(`
     create table if not exists v2_settings (
@@ -171,7 +173,7 @@ export async function ensureV2TransparencyTables() {
   );
 
   return true;
-}
+});
 
 export async function getV2TransparencySettings(): Promise<V2TransparencySettings> {
   const ready = await ensureV2TransparencyTables();

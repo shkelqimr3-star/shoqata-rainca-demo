@@ -1,3 +1,4 @@
+import { databaseUrl } from "@/lib/runtime-config";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { getV2Members } from "@/lib/v2-members";
@@ -7,8 +8,7 @@ const COOKIE = "rainca_member_session";
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
 
 export function portalConfigured() {
-  // Preview deployments may share the same database. Never issue real credentials there.
-  return Boolean(process.env.DATABASE_URL) && process.env.VERCEL_ENV !== "preview";
+  return Boolean(databaseUrl);
 }
 
 export async function initializePortal() {

@@ -48,5 +48,5 @@ export async function GET(request: NextRequest) {
   const initiativeRows = initiatives.map((item) => ({ title: item.title, description: item.summary, href: "/projektet", type: "Projekt i ardhshëm" }));
   const rows = [...staticPages, ...projectRows, ...initiativeRows, ...eventRows, ...documentRows, ...historyRows, ...communityHistoryRows];
   const results = rows.filter((row) => normalized(`${row.title} ${row.description} ${"year" in row ? row.year || "" : ""}`).includes(query)).slice(0, 12);
-  return NextResponse.json({ results }, { headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600" } });
+  return NextResponse.json({ results }, { headers: { "Cache-Control": "private, no-store" } });
 }

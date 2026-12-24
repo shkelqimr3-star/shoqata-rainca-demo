@@ -1,3 +1,5 @@
+import { warmDatabaseInitialization } from "@/lib/database-init";
+import { databaseUrl } from "@/lib/runtime-config";
 import { prisma } from "@/lib/prisma";
 import { documentedProjects } from "@/data/documented-projects";
 
@@ -32,8 +34,8 @@ export type V2Project = {
   updatedAt: Date;
 };
 
-export async function ensureV2ContentTables() {
-  if (!process.env.DATABASE_URL) return false;
+export const ensureV2ContentTables = warmDatabaseInitialization(async () => {
+  if (!databaseUrl) return false;
 
   await prisma.$executeRawUnsafe(`
     create table if not exists v2_meta (
@@ -210,7 +212,7 @@ export async function ensureV2ContentTables() {
   });
 
   return true;
-}
+});
 
 export async function getV2Events(includeUnpublished = false) {
   const ready = await ensureV2ContentTables();

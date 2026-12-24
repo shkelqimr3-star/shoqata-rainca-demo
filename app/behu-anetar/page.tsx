@@ -11,6 +11,8 @@ export default async function MembershipApplication({ searchParams }: { searchPa
       <form className="proposal-form membership-application" action="/api/apply" method="post">
         {saved === "1" && <div className="proposal-status" role="status"><p className="success">Kërkesa u dërgua.</p></div>}
         {gabim === "1" && <div className="proposal-status" role="alert"><p className="error">Kërkesa nuk u dërgua. Kontrollo të dhënat dhe provo përsëri.</p></div>}
+        {gabim === "rate" && <div className="proposal-status" role="alert"><p className="error">Shumë kërkesa. Provo pas 15 minutash.</p></div>}
+        <label className="proposal-honeypot" aria-hidden="true"><span>Faqja personale</span><input name="website" tabIndex={-1} autoComplete="off" /></label>
         <div className="proposal-form-grid">
           <label><span>Emri dhe mbiemri *</span><input name="fullName" autoComplete="name" maxLength={120} required /></label>
           <label><span>Email *</span><input name="email" type="email" autoComplete="email" maxLength={160} required /></label>

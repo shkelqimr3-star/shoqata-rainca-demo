@@ -1,3 +1,4 @@
+import { databaseUrl } from "@/lib/runtime-config";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import type { ReportCategory, ReportStatus, readReportFields } from "@/lib/village-report-fields";
@@ -18,7 +19,7 @@ type AdminReport = {
 };
 
 async function tableExists() {
-  if (!process.env.DATABASE_URL) return false;
+  if (!databaseUrl) return false;
   const [row] = await prisma.$queryRaw<{ exists: boolean }[]>`
     select to_regclass('v2_village_reports') is not null as exists
   `;
@@ -26,7 +27,7 @@ async function tableExists() {
 }
 
 async function initializeReports() {
-  if (!process.env.DATABASE_URL) return false;
+  if (!databaseUrl) return false;
   if (await tableExists()) return true;
   await prisma.$transaction(async tx => {
     await tx.$queryRaw`select pg_advisory_xact_lock(183761033)::text`;

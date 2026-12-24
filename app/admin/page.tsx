@@ -1,3 +1,4 @@
+import { databaseUrl } from "@/lib/runtime-config";
 import { isAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ConfirmDeleteForm } from "@/components/ConfirmDeleteForm";
@@ -30,7 +31,7 @@ async function ensureMembershipStats() {
 }
 
 async function getAdminData() {
-  if (!process.env.DATABASE_URL) return null;
+  if (!databaseUrl) return null;
 
   await ensureMembershipStats();
 
@@ -69,6 +70,8 @@ export default async function AdminPage({
             </p>
           </div>
           {params.error === "1" && <p className="mb-4 rounded-md bg-ember/10 px-4 py-3 text-sm font-bold text-ember">Fjalëkalimi nuk është i saktë.</p>}
+          {params.error === "rate" && <p role="alert">Shumë tentativa. Provo pas 15 minutash.</p>}
+          {params.error === "unavailable" && <p role="alert">Hyrja nuk është në dispozicion për momentin.</p>}
           <form action="/api/admin/login" method="post" className="space-y-4">
             <label className="block">
               <span className="admin-label">Fjalëkalimi</span>

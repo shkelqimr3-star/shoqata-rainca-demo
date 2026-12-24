@@ -9,8 +9,16 @@ export default function GlobalSearch({ open, onClose }: { open: boolean; onClose
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchResult[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [response, setResponse] = useState<{ query: string; results: SearchResult[]; failed: boolean } | null>(null);
+  const term = query.trim();
+  const current = response?.query === term ? response : null;
+  const loading = open && term.length >= 2 && !current;
+  const results = current?.results || [];
+
+  function changeQuery(value: string) {
+    if (value.trim() !== term) setResponse(null);
+    setQuery(value);
+  }
 
   useEffect(() => {
     const element = dialog.current;
@@ -22,29 +30,23 @@ export default function GlobalSearch({ open, onClose }: { open: boolean; onClose
   }, [open]);
 
   useEffect(() => {
-    if (query.trim().length < 2) {
-      setResults([]);
-      setLoading(false);
-      return;
-    }
+    if (!open || term.length < 2) return;
     const controller = new AbortController();
     const timeout = window.setTimeout(async () => {
-      setLoading(true);
       try {
-        const response = await fetch(`/api/search?q=${encodeURIComponent(query.trim())}`, { signal: controller.signal });
-        const body = response.ok ? await response.json() as { results?: SearchResult[] } : {};
-        setResults(body.results || []);
-      } catch (error) {
-        if ((error as Error).name !== "AbortError") setResults([]);
-      } finally {
-        setLoading(false);
+        const response = await fetch(`/api/search?q=${encodeURIComponent(term)}`, { signal: controller.signal });
+        if (!response.ok) throw new Error("Search response unavailable");
+        const body = await response.json() as { results: SearchResult[] };
+        if (!controller.signal.aborted) setResponse({ query: term, results: body.results, failed: false });
+      } catch {
+        if (!controller.signal.aborted) setResponse({ query: term, results: [], failed: true });
       }
     }, 180);
     return () => { window.clearTimeout(timeout); controller.abort(); };
-  }, [query]);
+  }, [open, term]);
 
   return (
-    <dialog ref={dialog} className="search-dialog" onClose={() => { setQuery(""); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+    <dialog ref={dialog} className="search-dialog" onClose={() => { changeQuery(""); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="search-dialog-card">
         <div className="search-dialog-top">
           <span>KËRKIMI NË FAQE</span>
@@ -52,12 +54,13 @@ export default function GlobalSearch({ open, onClose }: { open: boolean; onClose
         </div>
         <label className="search-field">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
-          <input ref={input} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Kërko projekte, vite, dokumente…" autoComplete="off" />
+          <input ref={input} value={query} onChange={(event) => changeQuery(event.target.value)} placeholder="Kërko projekte, vite, dokumente…" autoComplete="off" maxLength={100} />
           {loading && <i aria-label="Duke kërkuar" />}
         </label>
-        <div className="search-results" aria-live="polite">
-          {query.length < 2 && <div className="search-start"><strong>Gjej shpejt çfarë të duhet.</strong><p>Shkruaj së paku dy shkronja për të kërkuar në projektet, historikun, eventet dhe dokumentet publike.</p></div>}
-          {query.length >= 2 && !loading && results.length === 0 && <div className="search-empty"><strong>Nuk u gjet asnjë rezultat.</strong><p>Provo një vit, emër projekti ose kategori tjetër.</p></div>}
+        <div className="search-results" aria-live="polite" aria-busy={loading}>
+          {term.length < 2 && <div className="search-start"><strong>Gjej shpejt çfarë të duhet.</strong><p>Shkruaj së paku dy shkronja për të kërkuar në projektet, historikun, eventet dhe dokumentet publike.</p></div>}
+          {current && !current.failed && results.length === 0 && <div className="search-empty"><strong>Nuk u gjet asnjë rezultat.</strong><p>Provo një vit, emër projekti ose kategori tjetër.</p></div>}
+          {current?.failed && <div className="search-empty" role="status">Kërkimi nuk është në dispozicion. Provo përsëri.</div>}
           {results.map((result) => (
             <Link key={`${result.type}-${result.href}-${result.title}`} href={result.href} onClick={() => dialog.current?.close()}>
               <span>{result.type}{result.year ? ` · ${result.year}` : ""}</span>
